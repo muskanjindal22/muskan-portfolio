@@ -1,7 +1,5 @@
 ---
-import { stats } from '../data/site';
 
-const platforms = ['WordPress', 'Elementor', 'WooCommerce', 'Gutenberg', 'WPBakery', 'Divi', 'Avada', 'Webflow'];
 const words = 'I write the code and I take the client calls, so one person looks after your site from the first brief to long after launch.'.split(' ');
 const columns = [
   {
@@ -26,9 +24,6 @@ const columns = [
       {words.map((w) => <span class="w">{w} </span>)}
     </p>
 
-    <ul class="intro__platforms" aria-label="Platforms I build with" data-reveal>
-      {platforms.map((p) => <li class="chip">{p}</li>)}
-    </ul>
 
     <div class="intro__cols">
       {
@@ -41,19 +36,6 @@ const columns = [
       }
     </div>
 
-    <dl class="intro__stats">
-      {
-        stats.map((s, i) => (
-          <div class="stat" data-reveal style={`--d:${i}`}>
-            <dt>{s.label}</dt>
-            <dd>
-              <b data-count={s.value}>{s.value}</b>
-              <span>{s.suffix}</span>
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
   </div>
 </section>
 

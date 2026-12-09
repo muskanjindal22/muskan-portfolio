@@ -1,24 +1,19 @@
 ---
 import Arrow from './Arrow.astro';
 import Pixel from './Pixel.astro';
-import SiteBuild from './SiteBuild.astro';
+import DevIllustration from './DevIllustration.astro';
 import { person, contact, stats, isTodo } from '../data/site';
 import { withBase } from '../lib/url';
 
-const s = Object.fromEntries(stats.map((x) => [x.label, `${x.value}${x.suffix}`]));
 const resume = isTodo(contact.resume) ? undefined : withBase(contact.resume);
 const email = isTodo(contact.email) ? undefined : contact.email;
-const stickers = [
-  { text: 'WordPress', cls: 's1' },
-  { text: 'Elementor', cls: 's2' },
-  { text: 'WooCommerce', cls: 's3' },
-  { text: 'Figma → WP', cls: 's4' },
-];
+const heroStats = stats.slice(0, 3);
+const platforms = ['WordPress', 'Elementor', 'WooCommerce', 'Gutenberg', 'Divi'];
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title" data-hero>
   <div class="hero__copy">
-    <p class="hero__hi"><span class="hero__dot"></span> Hi, I’m {person.firstName}, WordPress developer</p>
+    <p class="hero__kicker">WordPress Developer · Customer Success Manager</p>
 
     <h1 id="hero-title" class="hero__title">
       I build WordPress sites{' '}<span class="hero__accent it">people love<svg class="hero__scribble" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
@@ -30,13 +25,7 @@ const stickers = [
 
     <div class="hero__actions">
       <a class="btn btn--dark" href="#work">See my work <span class="btn__dot"><Arrow /></span></a>
-      {
-        resume ? (
-          <a class="hero__ghost" href={resume} download>Download résumé</a>
-        ) : (
-          <a class="hero__ghost" href="#resume">My résumé</a>
-        )
-      }
+      {resume && <a class="hero__ghost" href={resume} download>Download résumé</a>}
     </div>
 
     {
@@ -50,31 +39,37 @@ const stickers = [
       )
     }
 
-    <ul class="hero__checks" aria-label="At a glance">
-      <li><span aria-hidden="true">✓</span> {s['Years of experience']} years</li>
-      <li><span aria-hidden="true">✓</span> {s['Projects handled']} projects</li>
-      <li><span aria-hidden="true">✓</span> {s['Happy clients']} happy clients</li>
+    <dl class="hero__stats">
+      {
+        heroStats.map((s) => (
+          <div>
+            <dt>{s.label}</dt>
+            <dd>{s.value}<span>{s.suffix}</span></dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <ul class="hero__platforms" aria-label="Platforms I build with">
+      {platforms.map((p) => <li>{p}</li>)}
     </ul>
   </div>
 
   <div class="hero__art" data-parallax>
-    <div class="hero__sun" aria-hidden="true"></div>
-    <div class="hero__disc" aria-hidden="true"></div>
+    <div class="hero__blob" aria-hidden="true"></div>
     <div class="hero__orbit" aria-hidden="true"></div>
+    <div class="hero__dev"><DevIllustration /></div>
 
-    <SiteBuild />
-
-    <ul class="hero__stickers" aria-hidden="true">
-      {stickers.map((st) => <li class={`sticker ${st.cls}`}>{st.text}</li>)}
+    <ul class="hero__cards" aria-hidden="true">
+      <li class="hcard c1"><span class="hcard__ico" style="background: var(--lilac)">🎨</span><span>Figma → WordPress<small>Responsive build</small></span></li>
+      <li class="hcard c2"><span class="hcard__ico" style="background: var(--mint)">✓</span><span>Site launched<small>Handed over with docs</small></span></li>
+      <li class="hcard c3"><span class="hcard__ico" style="background: var(--peach)">💬</span><span>“Can we launch Friday?”<small>Yes, on track ✓</small></span></li>
+      <li class="hcard hcard--code c4"><span class="c-k">add_action</span>( <span class="c-s">'init'</span>, <span class="c-f">build_site</span> );</li>
     </ul>
 
-    <div class="hero__code" aria-hidden="true">
-      <span class="c-k">add_action</span>( <span class="c-s">'init'</span>, <span class="c-f">build_site</span> );<span class="hero__caret"></span>
-    </div>
-
     <div class="hero__pixel" aria-hidden="true">
-      <p class="bubble">Watch me build! 👀</p>
-      <Pixel size={86} wave />
+      <p class="bubble">Hi! I’m Pixel, Muskan’s helper bot.</p>
+      <Pixel size={70} wave />
     </div>
   </div>
 </section>
@@ -83,47 +78,45 @@ const stickers = [
   .hero {
     display: grid;
     align-items: center;
-    gap: 2rem;
-    padding: calc(var(--nav-h) + 2rem) var(--gutter) 2rem;
+    gap: 2.5rem;
+    padding: calc(var(--nav-h) + 2.5rem) var(--gutter) 3rem;
     max-width: calc(var(--max) + 2 * var(--gutter));
     margin-inline: auto;
   }
   @media (min-width: 1024px) {
     .hero {
-      grid-template-columns: 1fr 1fr;
-      min-height: min(100svh, 58rem);
+      grid-template-columns: 1.05fr 0.95fr;
+      min-height: min(100svh, 60rem);
     }
   }
 
-  .hero__hi {
-    display: inline-flex;
+  .hero__kicker {
+    display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.85rem;
-    border-radius: 999px;
-    background: var(--white);
-    box-shadow: 0 1px 0 var(--line);
-    font-size: 0.875rem;
-    font-weight: 500;
+    gap: 0.75rem;
+    color: var(--violet-ink);
+    font: 600 0.8125rem var(--font-sans);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
-  .hero__dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--green);
-    box-shadow: 0 0 0 4px color-mix(in oklab, var(--green) 22%, transparent);
+  .hero__kicker::before {
+    content: '';
+    width: 2rem;
+    height: 2px;
+    background: currentColor;
   }
   .hero__title {
-    margin-top: 1.5rem;
-    font-size: clamp(2.8rem, 1.4rem + 5vw, 6rem);
-    font-weight: 650;
-    line-height: 0.95;
+    margin-top: 1.4rem;
+    font-size: clamp(2.8rem, 1.3rem + 4.6vw, 5.6rem);
+    font-weight: 700;
+    line-height: 0.98;
     letter-spacing: -0.05em;
   }
   .hero__accent {
     position: relative;
     display: inline-block;
     color: var(--violet-ink);
+    font-size: 1.06em;
     letter-spacing: -0.02em;
     padding-right: 0.08em;
   }
@@ -131,9 +124,9 @@ const stickers = [
     position: absolute;
     left: 0;
     right: 0;
-    bottom: -0.05em;
+    bottom: -0.04em;
     width: 100%;
-    height: 0.22em;
+    height: 0.2em;
     color: var(--sun);
     z-index: -1;
   }
@@ -142,14 +135,14 @@ const stickers = [
     stroke-dashoffset: 320;
     animation: scribble 1.1s 0.5s var(--ease-out) forwards;
   }
-  @keyframes scribble {
-    to { stroke-dashoffset: 0; }
-  }
+  @keyframes scribble { to { stroke-dashoffset: 0; } }
+
   .hero__lead {
-    max-width: 32rem;
+    max-width: 34rem;
     margin-top: 1.5rem;
     color: var(--muted);
-    font-size: 1.0625rem;
+    font-size: 1.125rem;
+    line-height: 1.6;
   }
   .hero__actions {
     display: flex;
@@ -170,16 +163,14 @@ const stickers = [
     text-decoration: none;
     transition: background-color 0.3s, color 0.3s;
   }
-  .hero__ghost:hover {
-    background: var(--ink);
-    color: var(--paper);
-  }
+  .hero__ghost:hover { background: var(--ink); color: var(--paper); }
+
   .hero__mail {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.5rem;
+    margin-top: 1.4rem;
     font-weight: 600;
   }
   .hero__mail-ico {
@@ -211,32 +202,28 @@ const stickers = [
   .hero__copybtn:hover { background: var(--butter); }
   .hero__copybtn.is-done { background: var(--mint); }
 
-  .hero__checks {
+  .hero__stats {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1.75rem;
+    gap: 1rem 2.75rem;
+    max-width: 34rem;
+    margin-top: 2.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
   }
-  .hero__checks li {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    padding: 0.3rem 0.75rem;
-    border-radius: 999px;
-    background: var(--white);
-    font-size: 0.8125rem;
-    font-weight: 500;
-  }
-  .hero__checks span {
-    display: grid;
-    place-items: center;
-    width: 1.1rem;
-    height: 1.1rem;
-    border-radius: 50%;
-    background: var(--mint);
-    color: #0c5a32;
-    font-size: 0.65rem;
-    font-weight: 800;
+  .hero__stats div { display: flex; flex-direction: column-reverse; }
+  .hero__stats dt { color: var(--muted); font-size: 0.8125rem; }
+  .hero__stats dd { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; }
+  .hero__stats dd span { color: var(--orange-ink); }
+  .hero__platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.6rem;
+    margin-top: 1.4rem;
+    color: #6f6963;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   /* ── Art ── */
@@ -244,116 +231,94 @@ const stickers = [
     --mx: 0;
     --my: 0;
     position: relative;
-    aspect-ratio: 1 / 1.02;
-    width: min(100%, 40rem);
+    width: min(100%, 38rem);
+    aspect-ratio: 1;
     justify-self: center;
     container-type: inline-size;
   }
-  .hero__sun {
+  .hero__blob {
     position: absolute;
-    top: 2%;
-    right: 8%;
-    width: 30cqi;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--sun);
-    transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -14px));
-    transition: transform 0.6s var(--ease-out);
+    inset: 6%;
+    border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%;
+    background: linear-gradient(140deg, var(--lilac), var(--peach) 85%);
+    animation: morph 14s ease-in-out infinite;
   }
-  .hero__disc {
-    position: absolute;
-    left: 10%;
-    right: 6%;
-    bottom: 0;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 35% 30%, #ffa36b 0%, transparent 55%),
-      var(--orange);
+  @keyframes morph {
+    50% { border-radius: 56% 44% 52% 48% / 44% 56% 46% 54%; }
   }
   .hero__orbit {
     position: absolute;
-    left: 3%;
-    right: -1%;
-    bottom: -6%;
-    aspect-ratio: 1;
-    border: 2px dashed color-mix(in oklab, var(--violet) 55%, transparent);
+    inset: 0;
+    border: 2px dashed color-mix(in oklab, var(--violet) 40%, transparent);
     border-radius: 50%;
-    animation: spin 40s linear infinite;
+    animation: spin 50s linear infinite;
   }
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-
-  .sticker {
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hero__dev {
     position: absolute;
-    z-index: 2;
-    padding: 0.45rem 0.9rem;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    background: var(--white);
-    box-shadow: 3px 3px 0 var(--ink);
-    font-size: clamp(0.75rem, 2.2cqi, 0.9375rem);
-    font-weight: 700;
-    white-space: nowrap;
-    animation: bob 5s ease-in-out infinite;
-    transform: translate(calc(var(--mx) * var(--k) * 1px), calc(var(--my) * var(--k) * 1px)) rotate(var(--r));
+    inset: 9% 6% 4%;
+    transform: translate(calc(var(--mx) * 6px), calc(var(--my) * 6px));
     transition: transform 0.6s var(--ease-out);
   }
-  .s1 { --k: 18; --r: -6deg; top: 5%; left: 2%; background: var(--sky); }
-  .s2 { --k: 26; --r: 5deg; top: 44%; right: -4%; background: var(--lilac); animation-delay: -1.5s; }
-  .s3 { --k: 14; --r: -3deg; bottom: 6%; right: 4%; background: var(--mint); animation-delay: -3s; }
-  .s4 { --k: 22; --r: 4deg; top: 3%; right: 26%; background: var(--butter); animation-delay: -2s; }
-  @keyframes bob {
-    50% { translate: 0 -10px; }
-  }
 
-  .hero__code {
+  .hcard {
     position: absolute;
     z-index: 2;
-    left: 30%;
-    bottom: 5%;
-    padding: 0.6rem 0.85rem;
-    border-radius: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 1rem 0.7rem 0.7rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--white);
+    box-shadow: 0 18px 40px rgba(22, 20, 18, 0.12);
+    font-size: clamp(0.75rem, 2.3cqi, 0.9rem);
+    font-weight: 650;
+    white-space: nowrap;
+    animation: float 6s ease-in-out infinite;
+    transform: translate(calc(var(--mx) * var(--k) * 1px), calc(var(--my) * var(--k) * 1px));
+    transition: transform 0.6s var(--ease-out);
+  }
+  .hcard small { display: block; color: var(--muted); font-size: 0.8em; font-weight: 500; }
+  .hcard__ico {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.65rem;
+    font-size: 1rem;
+  }
+  .hcard--code {
+    padding: 0.6rem 0.9rem;
+    border: 0;
     background: var(--ink);
     color: #efe9e2;
     font: 500 clamp(0.625rem, 1.9cqi, 0.8125rem) var(--font-mono);
     font-variant-ligatures: none;
-    box-shadow: 0 16px 30px rgba(22, 20, 18, 0.25);
-    transform: rotate(-3deg) translate(calc(var(--mx) * 10px), calc(var(--my) * 10px));
-    transition: transform 0.6s var(--ease-out);
   }
   .c-k { color: #ff9147; }
   .c-s { color: #9ee6b8; }
-  .c-f { color: #8fc9ff; }
-  .hero__caret {
-    display: inline-block;
-    width: 0.5em;
-    height: 1em;
-    margin-left: 2px;
-    vertical-align: text-bottom;
-    background: var(--orange-2);
-    animation: blink 1s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
+  .c-f { color: #b5a6ff; }
+  .c1 { --k: 18; top: 12%; left: -4%; }
+  .c2 { --k: 24; top: 30%; right: -6%; animation-delay: -2s; }
+  .c3 { --k: 14; bottom: 6%; left: -6%; animation-delay: -4s; }
+  .c4 { --k: 10; bottom: 14%; right: -2%; animation-delay: -1s; }
+  @keyframes float { 50% { translate: 0 -10px; } }
 
   .hero__pixel {
     position: absolute;
     z-index: 3;
-    left: 2%;
-    bottom: 2%;
+    right: -2%;
+    top: -2%;
     display: grid;
-    justify-items: start;
-    gap: 0.4rem;
+    justify-items: end;
+    gap: 0.3rem;
   }
   .bubble {
-    position: relative;
-    max-width: 13rem;
-    padding: 0.5rem 0.8rem;
-    border: 2px solid var(--ink);
-    border-radius: 1rem 1rem 1rem 0.2rem;
+    max-width: 12rem;
+    padding: 0.45rem 0.75rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 1rem 1rem 0.2rem 1rem;
     background: var(--white);
     font-size: 0.8125rem;
     font-weight: 600;
@@ -361,17 +326,24 @@ const stickers = [
     animation: pop 0.6s 1.2s var(--ease-out) both;
   }
   @keyframes pop {
-    from { opacity: 0; transform: scale(0.6) translateY(10px); transform-origin: bottom left; }
+    from { opacity: 0; transform: scale(0.6) translateY(10px); transform-origin: bottom right; }
   }
 
   @media (max-width: 639.98px) {
-    .hero { padding-top: calc(var(--nav-h) + 1rem); }
+    .hero { padding-top: calc(var(--nav-h) + 1.25rem); }
     .bubble { display: none; }
-    .hero__code { left: 26%; bottom: 3%; }
+    .hcard { font-size: 0.6875rem; padding: 0.5rem 0.7rem 0.5rem 0.5rem; }
+    .hcard__ico { width: 1.7rem; height: 1.7rem; font-size: 0.8rem; }
+    .c1 { left: 0; }
+    .c2 { right: 0; }
+    .c3 { left: 0; }
+    .hero__pixel { right: 2%; }
+    .hero__stats { gap: 1rem 1.6rem; }
+    .hero__stats dd { font-size: 1.7rem; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__scribble path { stroke-dashoffset: 0; animation: none; }
-    .sticker, .hero__orbit, .hero__caret, .bubble { animation: none; }
+    .hcard, .hero__orbit, .hero__blob, .bubble { animation: none; }
   }
 </style>
 
@@ -388,7 +360,10 @@ const stickers = [
       } catch {
         btn.textContent = 'Press Ctrl+C';
       }
-      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 2000);
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('is-done');
+      }, 2000);
     });
   });
 

@@ -2,57 +2,35 @@
 import Pixel from './Pixel.astro';
 import { faqs, contact, isTodo } from '../data/site';
 
-const email = isTodo(contact.email) ? '' : contact.email;
+const email = isTodo(contact.email) ? undefined : contact.email;
 ---
 
 <section class="faq section" id="faq" aria-labelledby="faq-title">
   <div class="wrap faq__grid">
     <div class="faq__aside">
-      <p class="kicker">Ask Pixel</p>
-      <h2 class="h2" id="faq-title">Got a question? <span class="it">Ask the bot.</span></h2>
-      <p class="faq__sub">
-        Pixel knows the answers to the questions clients ask me most. Tap one, or type your own.
-      </p>
-      <details class="faq__all">
-        <summary>Prefer to read them all?</summary>
-        <dl>
-          {
-            faqs.map((f) => (
-              <div>
-                <dt>{f.q}</dt>
-                <dd>{f.a}</dd>
-              </div>
-            ))
-          }
-        </dl>
-      </details>
+      <p class="kicker" data-reveal>FAQ</p>
+      <h2 class="h2" id="faq-title" data-reveal>Questions, <span class="it">answered.</span></h2>
+      <p class="faq__sub" data-reveal>The things clients ask me most. Something else on your mind?</p>
+      {email && <a class="faq__mail" href={`mailto:${email}`} data-reveal>Email me <span aria-hidden="true">↗</span></a>}
+      <div class="faq__pixel" aria-hidden="true">
+        <p class="faq__bubble">Click a question to open it!</p>
+        <Pixel size={84} />
+      </div>
     </div>
 
-    <div class="chat" data-chat data-faqs={JSON.stringify(faqs)} data-email={email}>
-      <div class="chat__head">
-        <span class="chat__avatar"><Pixel size={40} /></span>
-        <div>
-          <p class="chat__name">Pixel</p>
-          <p class="chat__status">Muskan’s helper bot · answers instantly</p>
-        </div>
-      </div>
-
-      <div class="chat__log" data-log role="log" aria-live="polite" aria-label="Conversation with Pixel">
-        <p class="msg msg--bot">Hi! I’m Pixel 👋 Ask me anything about Muskan’s work, tools or how to hire her.</p>
-        <p class="msg msg--me">{faqs[0].q}</p>
-        <p class="msg msg--bot">{faqs[0].a}</p>
-        <p class="msg msg--bot">Your turn! Tap a question below or type your own ↓</p>
-      </div>
-
-      <div class="chat__chips" data-chips>
-        {faqs.map((f, i) => <button type="button" class="chat__chip" data-i={i}>{f.q}</button>)}
-      </div>
-
-      <form class="chat__form" data-form>
-        <label class="sr-only" for="chat-input">Ask Pixel a question</label>
-        <input id="chat-input" name="q" type="text" autocomplete="off" placeholder="Ask about WordPress, tools, hiring…" />
-        <button type="submit" class="chat__send">Send</button>
-      </form>
+    <div class="faq__list">
+      {
+        faqs.map((f, i) => (
+          <details class="qa" data-reveal style={`--d:${i % 4}`} open={i === 0}>
+            <summary>
+              <span class="qa__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="qa__q">{f.q}</span>
+              <span class="qa__icon" aria-hidden="true" />
+            </summary>
+            <div class="qa__a"><p>{f.a}</p></div>
+          </details>
+        ))
+      }
     </div>
   </div>
 </section>
@@ -61,12 +39,11 @@ const email = isTodo(contact.email) ? '' : contact.email;
   .faq__grid {
     display: grid;
     gap: 2.5rem;
-    align-items: start;
   }
   @media (min-width: 960px) {
     .faq__grid {
-      grid-template-columns: 0.85fr 1.15fr;
-      gap: 4rem;
+      grid-template-columns: 0.8fr 1.2fr;
+      align-items: start;
     }
     .faq__aside {
       position: sticky;
@@ -74,251 +51,106 @@ const email = isTodo(contact.email) ? '' : contact.email;
     }
   }
   .faq__sub {
+    max-width: 24rem;
     margin-top: 1.25rem;
-    max-width: 28rem;
     color: var(--muted);
   }
-  .faq__all {
-    margin-top: 2rem;
-    max-width: 32rem;
+  .faq__mail {
+    display: inline-flex;
+    margin-top: 1.25rem;
+    padding-bottom: 2px;
+    border-bottom: 2px solid var(--orange);
+    font-weight: 650;
+    text-decoration: none;
   }
-  .faq__all summary {
-    cursor: pointer;
+  .faq__mail:hover { color: var(--violet-ink); }
+  .faq__pixel {
+    display: none;
+    margin-top: 2.5rem;
+    gap: 0.5rem;
+    justify-items: start;
+  }
+  @media (min-width: 960px) {
+    .faq__pixel { display: grid; }
+  }
+  .faq__bubble {
+    padding: 0.45rem 0.8rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 1rem 1rem 1rem 0.2rem;
+    background: var(--white);
+    font-size: 0.8125rem;
     font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.25em;
-  }
-  .faq__all dl {
-    display: grid;
-    gap: 1rem;
-    margin-top: 1rem;
-  }
-  .faq__all dt {
-    font-weight: 700;
-  }
-  .faq__all dd {
-    color: var(--muted);
   }
 
-  .chat {
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius);
-    background: var(--white);
-    box-shadow: 0 30px 60px -30px rgba(22, 20, 18, 0.35);
-    overflow: hidden;
-  }
-  .chat__head {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 1.25rem;
-    background: var(--lilac);
-  }
-  .chat__avatar {
+  .faq__list {
     display: grid;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 1rem;
-    background: var(--white);
+    gap: 0.75rem;
   }
-  .chat__name {
-    font-weight: 700;
-  }
-  .chat__status {
-    font-size: 0.8125rem;
-    color: var(--muted);
-  }
-  .chat__status::before {
-    content: '';
-    display: inline-block;
-    width: 0.45rem;
-    height: 0.45rem;
-    margin-right: 0.4rem;
-    border-radius: 50%;
-    background: var(--green);
-  }
-  .chat__log {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    height: 22rem;
-    padding: 1.25rem;
-    overflow-y: auto;
-  }
-  .chat__log :global(.msg) {
-    max-width: 85%;
-    padding: 0.7rem 1rem;
+  .qa {
+    border: 1px solid var(--line);
     border-radius: 1.1rem;
-    font-size: 0.9375rem;
-    line-height: 1.5;
-    animation: msg-in 0.35s var(--ease-out);
-  }
-  @keyframes msg-in {
-    from { opacity: 0; transform: translateY(8px) scale(0.98); }
-  }
-  .chat__log :global(.msg--bot) {
-    align-self: flex-start;
-    background: var(--paper);
-    border-bottom-left-radius: 0.3rem;
-  }
-  .chat__log :global(.msg--me) {
-    align-self: flex-end;
-    background: var(--violet);
-    color: var(--white);
-    border-bottom-right-radius: 0.3rem;
-  }
-  .chat__log :global(.msg a) {
-    font-weight: 600;
-  }
-  .chat__log :global(.typing) {
-    display: inline-flex;
-    gap: 0.25rem;
-  }
-  .chat__log :global(.typing i) {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: var(--muted);
-    animation: dot 1s infinite;
-  }
-  .chat__log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; }
-  .chat__log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
-  @keyframes dot {
-    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
-    30% { transform: translateY(-4px); opacity: 1; }
-  }
-  .chat__chips {
-    display: flex;
-    gap: 0.4rem;
-    padding: 0 1.25rem 0.9rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
-  }
-  .chat__chip {
-    flex: none;
-    padding: 0.45rem 0.85rem;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
     background: var(--white);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: border-color 0.2s, background-color 0.2s;
+    transition: border-color 0.3s, box-shadow 0.3s;
   }
-  .chat__chip:hover {
+  .qa:hover { border-color: color-mix(in oklab, var(--violet) 45%, transparent); }
+  .qa[open] {
     border-color: var(--violet);
-    background: var(--lilac);
+    box-shadow: 0 14px 34px rgba(91, 61, 245, 0.12);
   }
-  .chat__form {
-    display: flex;
-    gap: 0.5rem;
-    padding: 0.9rem 1.25rem 1.25rem;
-    border-top: 1px solid var(--line);
-  }
-  .chat__form input {
-    flex: 1;
-    min-width: 0;
-    padding: 0.75rem 1rem;
-    border: 1.5px solid var(--line);
-    border-radius: 999px;
-    background: var(--paper);
-    font: inherit;
-    font-size: 0.9375rem;
-  }
-  .chat__form input:focus-visible {
-    outline: 3px solid var(--violet);
-    outline-offset: 1px;
-  }
-  .chat__send {
-    padding: 0 1.3rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--paper);
-    font-weight: 600;
+  .qa summary {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.15rem 1.35rem;
     cursor: pointer;
+    list-style: none;
+  }
+  .qa summary::-webkit-details-marker { display: none; }
+  .qa summary:focus-visible {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+    border-radius: 1.1rem;
+  }
+  .qa__num {
+    color: var(--violet-ink);
+    font: 600 0.8125rem var(--font-mono);
+  }
+  .qa__q {
+    font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.25rem);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  .qa__icon {
+    position: relative;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--paper);
+    transition: background-color 0.3s, transform 0.4s var(--ease-out);
+  }
+  .qa__icon::before,
+  .qa__icon::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.8rem;
+    height: 2px;
+    background: currentColor;
+    translate: -50% -50%;
+  }
+  .qa__icon::after { rotate: 90deg; transition: rotate 0.3s; }
+  .qa[open] .qa__icon { background: var(--violet); color: var(--white); transform: rotate(180deg); }
+  .qa[open] .qa__icon::after { rotate: 0deg; }
+  .qa__a {
+    padding: 0 1.35rem 1.3rem calc(1.35rem + 2.2rem);
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .qa[open] .qa__a { animation: qa-in 0.4s var(--ease-out); }
+  @keyframes qa-in { from { opacity: 0; transform: translateY(-6px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .qa[open] .qa__a { animation: none; }
   }
 </style>
-
-<script>
-  const chat = document.querySelector<HTMLElement>('[data-chat]');
-  if (chat) {
-    const faqs: { q: string; a: string }[] = JSON.parse(chat.dataset.faqs!);
-    const email = chat.dataset.email;
-    const log = chat.querySelector<HTMLElement>('[data-log]')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let busy = false;
-
-    const add = (who: 'bot' | 'me', node: string | Node[]) => {
-      const p = document.createElement('p');
-      p.className = `msg msg--${who}`;
-      if (typeof node === 'string') p.textContent = node;
-      else p.append(...node);
-      log.append(p);
-      log.scrollTop = log.scrollHeight;
-      return p;
-    };
-
-    const stop = new Set(
-      'a an the is are do does you your i me my can how what which who to of and or in on for with it this that be have use'.split(' '),
-    );
-    const words = (s: string) => s.toLowerCase().match(/[a-z]+/g)?.filter((w) => !stop.has(w) && w.length > 2) ?? [];
-    const find = (text: string) => {
-      const w = words(text);
-      let best = -1;
-      let bestScore = 0;
-      faqs.forEach((f, i) => {
-        const q = words(f.q);
-        const a = words(f.a);
-        // Words in the question count double.
-        const score = w.reduce((n, x) => n + (q.some((y) => y.startsWith(x) || x.startsWith(y)) ? 2 : 0) + (a.includes(x) ? 1 : 0), 0);
-        if (score > bestScore) {
-          bestScore = score;
-          best = i;
-        }
-      });
-      return bestScore >= 1 ? best : -1;
-    };
-
-    const reply = (text: string) => {
-      if (busy) return;
-      busy = true;
-      add('me', text);
-      const dots = document.createElement('span');
-      dots.className = 'typing';
-      dots.setAttribute('aria-label', 'Pixel is typing');
-      dots.innerHTML = '<i></i><i></i><i></i>';
-      const typing = add('bot', [dots]);
-      setTimeout(
-        () => {
-          typing.remove();
-          const i = find(text);
-          if (i >= 0) add('bot', faqs[i].a);
-          else if (email) {
-            const a = document.createElement('a');
-            a.href = `mailto:${email}`;
-            a.textContent = email;
-            add('bot', [document.createTextNode('I’m only a small bot, so I don’t know that one yet. Muskan does: '), a]);
-          } else add('bot', 'I’m only a small bot, so I don’t know that one. Try one of the questions below.');
-          busy = false;
-        },
-        reduce ? 0 : 750,
-      );
-    };
-
-    chat.querySelector('[data-chips]')!.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.chat__chip');
-      if (b) reply(faqs[Number(b.dataset.i)].q);
-    });
-    chat.querySelector<HTMLFormElement>('[data-form]')!.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = (e.target as HTMLFormElement).elements.namedItem('q') as HTMLInputElement;
-      const v = input.value.trim();
-      if (v) reply(v);
-      input.value = '';
-    });
-  }
-</script>
