@@ -63,7 +63,7 @@ const email = isTodo(contact.email) ? undefined : contact.email;
     font-weight: 650;
     text-decoration: none;
   }
-  .faq__mail:hover { color: var(--violet-ink); }
+  .faq__mail:hover { color: var(--orange-ink); }
   .faq__pixel {
     display: none;
     margin-top: 2.5rem;
@@ -92,9 +92,9 @@ const email = isTodo(contact.email) ? undefined : contact.email;
     background: var(--white);
     transition: border-color 0.3s, box-shadow 0.3s;
   }
-  .qa:hover { border-color: color-mix(in oklab, var(--violet) 45%, transparent); }
+  .qa:hover { border-color: color-mix(in oklab, var(--ink) 45%, transparent); }
   .qa[open] {
-    border-color: var(--violet);
+    border-color: var(--ink);
     box-shadow: 0 14px 34px rgba(91, 61, 245, 0.12);
   }
   .qa summary {
@@ -108,12 +108,12 @@ const email = isTodo(contact.email) ? undefined : contact.email;
   }
   .qa summary::-webkit-details-marker { display: none; }
   .qa summary:focus-visible {
-    outline: 2px solid var(--violet);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
     border-radius: 1.1rem;
   }
   .qa__num {
-    color: var(--violet-ink);
+    color: var(--orange-ink);
     font: 600 0.8125rem var(--font-mono);
   }
   .qa__q {
@@ -141,7 +141,7 @@ const email = isTodo(contact.email) ? undefined : contact.email;
     translate: -50% -50%;
   }
   .qa__icon::after { rotate: 90deg; transition: rotate 0.3s; }
-  .qa[open] .qa__icon { background: var(--violet); color: var(--white); transform: rotate(180deg); }
+  .qa[open] .qa__icon { background: var(--ink); color: var(--white); transform: rotate(180deg); }
   .qa[open] .qa__icon::after { rotate: 0deg; }
   .qa__a {
     padding: 0 1.35rem 1.3rem calc(1.35rem + 2.2rem);

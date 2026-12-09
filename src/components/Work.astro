@@ -9,11 +9,8 @@ const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
 
 <section class="work section" id="work" aria-labelledby="work-title">
   <div class="wrap">
-    <div class="section-head">
-      <div>
-        <p class="kicker" data-reveal>Selected work · {total} live sites</p>
-        <h2 class="h2" id="work-title" data-reveal>Sites I’ve <span class="it">built.</span></h2>
-      </div>
+    <div class="section-head" data-type data-tag="get_template_part( 'work' );">
+      <h2 class="h2" id="work-title" data-reveal>Selected work<sup>({total})</sup></h2>
       <p data-reveal style="--d:1">A few of the live websites I’ve worked on. Hover a screen to scroll through the page.</p>
     </div>
 

@@ -177,7 +177,7 @@ button {
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--violet-ink);
+  color: var(--orange-ink);
 }
 .kicker::before {
   content: '';
@@ -205,7 +205,7 @@ button {
 }
 .h2 .it {
   letter-spacing: -0.02em;
-  color: var(--violet-ink);
+  color: var(--orange-ink);
 }
 .h2 sup {
   font-family: var(--font-mono);
