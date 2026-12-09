@@ -1,75 +1,75 @@
 ---
+import { Image, Picture } from 'astro:assets';
 import Arrow from './Arrow.astro';
-import Todo from './Todo.astro';
-import { Picture } from 'astro:assets';
 import portrait from '../assets/portrait-cut.png';
+import avatar from '../assets/portrait-crop.jpg';
 import { withBase } from '../lib/url';
 import { person, contact, stats, isTodo } from '../data/site';
 
 const email = isTodo(contact.email) ? undefined : contact.email;
-const projectsStat = stats.find((s) => s.label === 'Projects handled')!;
-const clientsStat = stats.find((s) => s.label === 'Happy clients')!;
-const yearsStat = stats.find((s) => s.label === 'Years of experience')!;
+const resume = isTodo(contact.resume) ? undefined : withBase(contact.resume);
+const stat = (label: string) => stats.find((s) => s.label === label)!;
+const proof = [stat('Projects handled'), stat('Happy clients'), stat('Years of experience')];
 
-/* Code the editor types out. Each line is a list of [token class, text]. Real, working WordPress code. */
-type Tok = [string, string];
-const files: { name: string; lines: Tok[][] }[] = [
-  {
-    name: 'functions.php',
-    lines: [
-      [['k', 'add_action'], ['p', '( '], ['s', "'init'"], ['p', ', '], ['k', 'function'], ['p', ' () {']],
-      [['p', '  '], ['f', 'register_post_type'], ['p', '( '], ['s', "'project'"], ['p', ', [']],
-      [['p', '    '], ['s', "'public'"], ['p', '       => '], ['k', 'true'], ['p', ',']],
-      [['p', '    '], ['s', "'show_in_rest'"], ['p', ' => '], ['k', 'true'], ['p', ',']],
-      [['p', '    '], ['s', "'label'"], ['p', '        => '], ['s', "'Projects'"], ['p', ',']],
-      [['p', '  ] );']],
-      [['p', '} );']],
-    ],
-  },
-  {
-    name: 'style.css',
-    lines: [
-      [['f', '.site-header'], ['p', ' {']],
-      [['p', '  '], ['a', 'display'], ['p', ': '], ['k', 'flex'], ['p', ';']],
-      [['p', '  '], ['a', 'justify-content'], ['p', ': '], ['k', 'space-between'], ['p', ';']],
-      [['p', '  '], ['a', 'padding'], ['p', ': '], ['n', '1.5rem'], ['p', ';']],
-      [['p', '}']],
-      [['f', '.hero h1'], ['p', ' { '], ['a', 'font-size'], ['p', ': '], ['f', 'clamp'], ['p', '('], ['n', '2rem'], ['p', ', '], ['n', '6vw'], ['p', ', '], ['n', '4rem'], ['p', '); }']],
-    ],
-  },
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
+  { href: '#services', label: 'Services' },
+  { href: '#contact', label: 'Contact' },
 ];
-
-/* WP-CLI commands and their real success messages. */
-const commands = [
-  ['wp cache flush', 'Success: The cache was flushed.'],
-  ['wp core verify-checksums', 'Success: WordPress installation verifies against checksums.'],
-  ['wp rewrite flush', 'Success: Rewrite rules flushed.'],
-];
-
-const building = ['WordPress websites', 'WooCommerce stores', 'custom page templates', 'Elementor layouts', 'pixel-perfect Figma builds'];
+const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gutenberg', 'AI-assisted, checked by hand'];
 ---
 
 <section class="hero" id="top" aria-labelledby="hero-title">
-  <div class="hero__copy">
-    <p class="hero__prompt" aria-hidden="true"><span class="hero__user">~/muskan</span> $ whoami</p>
+  <div class="hero__panel">
+    <a class="hero__brand" href="#top">
+      <Image src={avatar} alt="" width={80} height={80} widths={[80, 160]} sizes="40px" loading="eager" />
+      {person.firstName}
+    </a>
 
-    <h1 id="hero-title" class="hero__title">
-      Hi, I’m {person.firstName}. I build <em>WordPress websites</em> and look after the people they’re built for.
+    <span class="hero__tag hero__tag--open" aria-hidden="true">&lt;h1&gt;</span>
+    <h1 class="hero__name" id="hero-title">
+      <span class="sr-only">{person.name}, WordPress developer and Customer Success Manager</span>
+      <span aria-hidden="true">{person.firstName.toUpperCase()}</span>
     </h1>
+    <span class="hero__tag hero__tag--close" aria-hidden="true">&lt;/h1&gt;</span>
 
-    <p class="hero__typing" aria-hidden="true" data-rotate={JSON.stringify(building)}>
-      <span class="hero__typing-key">building:</span>
-      <span class="hero__typing-word" data-rotate-word>{building[0]}</span><span class="caret"></span>
-    </p>
+    <Picture
+      src={portrait}
+      formats={['webp']}
+      fallbackFormat="webp"
+      widths={[480, 720, 980]}
+      sizes="(min-width: 1024px) 42vw, 90vw"
+      alt={person.portraitAlt}
+      class="hero__photo"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero__shade" aria-hidden="true"></div>
 
-    <ul class="hero__roles">
-      {person.roles.map((r) => <li>{r}</li>)}
-    </ul>
-
-    <div class="hero__actions">
-      <a class="btn btn--dark" href="#work">View my work <span class="btn__dot"><Arrow /></span></a>
-      <a class="hero__link" href="#contact">Get in touch</a>
+    <div class="hero__foot">
+      <p class="hero__kicker">WordPress developer &amp; customer success</p>
+      <div class="hero__actions">
+        <a class="hero__btn" href="#work">View my work <span class="hero__btn-dot"><Arrow /></span></a>
+        <a class="hero__link" href="#contact">Get in touch</a>
+      </div>
+      <ul class="hero__proof">
+        {proof.map((s) => <li><b>{s.value}{s.suffix}</b> {s.label.toLowerCase()}</li>)}
+      </ul>
     </div>
+  </div>
+
+  <aside class="hero__card" aria-label="Introduction">
+    <nav class="hero__nav" aria-label="Sections">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+
+    <p class="hero__intro">
+      Hi, I’m <em>{person.firstName}.</em> I build <em>fast, polished</em> WordPress websites and look after the people they’re built for.
+    </p>
+    <ul class="hero__points">
+      {points.map((p) => <li>{p}</li>)}
+    </ul>
 
     {
       email && (
@@ -81,391 +81,241 @@ const building = ['WordPress websites', 'WooCommerce stores', 'custom page templ
       )
     }
 
-    <div class="hero__meta">
-      <p class="hero__trust">
-        <span><b>{projectsStat.value}{projectsStat.suffix}</b> projects handled</span>
-        <span><b>{clientsStat.value}{clientsStat.suffix}</b> happy clients</span>
-      </p>
-      <div class="hero__cv">
-        <p class="status">{person.availability}</p>
+    <div class="hero__resume">
+      <p class="hero__label">Résumé</p>
+      <div class="hero__rcard">
+        <p class="hero__rname">{person.name}</p>
+        <p class="hero__rrole">WordPress developer · Customer Success Manager at {person.employer.replace(/ Pvt\. Ltd\./, '')}</p>
         {
-          isTodo(contact.resume) ? (
-            <Todo value={contact.resume} />
-          ) : (
-            <a class="hero__link" href={withBase(contact.resume)} download>Download CV</a>
+          resume && (
+            <a class="hero__dl" href={resume} download>
+              Download CV <span class="hero__btn-dot"><Arrow /></span>
+            </a>
           )
         }
       </div>
+      {resume && <p class="hero__meta"><a href={resume} target="_blank" rel="noopener">View PDF</a> · 1 page</p>}
+      <p class="hero__avail"><span>Available for work</span>{person.availability}</p>
     </div>
-  </div>
-
-  <div class="hero__stage" data-stage>
-    <div class="hero__grid" aria-hidden="true"></div>
-    <div class="hero__glow" aria-hidden="true"></div>
-    <ul class="hero__glyphs" aria-hidden="true">
-      <li>&lt;/&gt;</li><li>{'{ }'}</li><li>#</li><li>;</li><li>( )</li><li>=&gt;</li>
-    </ul>
-
-    <p class="hero__word" aria-hidden="true">MUSKAN</p>
-    <div class="hero__orbit" aria-hidden="true"><span></span><span></span><i></i></div>
-
-    <Picture
-      src={portrait}
-      formats={['webp']}
-      fallbackFormat="webp"
-      widths={[420, 640, 900]}
-      sizes="(min-width: 1024px) 32vw, 80vw"
-      alt={person.portraitAlt}
-      class="hero__photo"
-      loading="eager"
-      fetchpriority="high"
-    />
-
-    <svg class="hero__ring" viewBox="0 0 200 200" aria-hidden="true">
-      <defs><path id="hero-ring-path" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" /></defs>
-      <g class="hero__ring-text">
-        <text textLength="498" lengthAdjust="spacing"><textPath href="#hero-ring-path">WORDPRESS DEVELOPER ✦ CUSTOMER SUCCESS ✦ AI-POWERED ✦</textPath></text>
-      </g>
-      <circle cx="100" cy="100" r="46" />
-      <text class="hero__ring-core" x="100" y="110" text-anchor="middle">&lt;/&gt;</text>
-    </svg>
-
-    <p class="hero__chip hero__chip--a" aria-hidden="true"><b>{yearsStat.value}{yearsStat.suffix}</b> years of experience</p>
-    <p class="hero__chip hero__chip--b" aria-hidden="true"><span class="hero__chip-dot"></span>Now at {person.employer.replace(/ Pvt\. Ltd\./, '')}</p>
-
-
-    <div class="win editor" aria-hidden="true" data-editor={JSON.stringify(files)}>
-      <div class="win__bar">
-        <i></i><i></i><i></i>
-        <span class="editor__tabs">
-          {files.map((f, i) => <b class:list={['editor__tab', { 'is-on': i === 0 }]}>{f.name}</b>)}
-        </span>
-      </div>
-      <pre class="editor__code" data-code>{files[0].lines.map((line, i) => (<span class="ln"><span class="ln__n">{i + 1}</span>{line.map(([c, t]) => <span class={`t-${c}`}>{t}</span>)}</span>))}</pre>
-    </div>
-
-    <div class="win term" aria-hidden="true" data-term={JSON.stringify(commands)}>
-      <p><span class="term__ps">$</span> <span data-term-cmd>{commands[0][0]}</span><span class="caret"></span></p>
-      <p class="term__out" data-term-out>{commands[0][1]}</p>
-    </div>
-  </div>
+  </aside>
 </section>
 
 <style>
   .hero {
     display: grid;
     gap: 0.75rem;
-    padding: calc(var(--nav-h) + 0.25rem) var(--gutter) 0.75rem;
-    max-width: calc(var(--max) + 2 * var(--gutter));
-    margin-inline: auto;
+    padding: 0.75rem;
   }
   @media (min-width: 1024px) {
     .hero {
-      grid-template-columns: 1fr 1.15fr;
-      height: max(40rem, min(100svh, 62rem));
+      grid-template-columns: minmax(0, 1fr) clamp(22rem, 28vw, 27rem);
+      height: 100svh;
+      min-height: 46rem;
+      max-height: 62rem;
     }
   }
 
-  /* ── Copy ── */
-  .hero__copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 1.4rem;
-    padding: clamp(1.5rem, 4vw, 3.25rem);
-    border-radius: var(--radius);
-    background: var(--white);
+  /* ── Orange panel: giant name, portrait in front ── */
+  .hero__panel {
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: min(190vw, 48rem);
+    border-radius: clamp(1.25rem, 2.5vw, 2rem);
+    background:
+      radial-gradient(70% 60% at 60% 35%, rgba(170, 205, 255, 0.45), transparent 70%),
+      linear-gradient(180deg, #4a86ff 0%, #2f6bff 55%, #1a3fae 100%);
+    color: #f7faff;
   }
-  .hero__prompt {
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    color: var(--muted);
+  @media (min-width: 1024px) {
+    .hero__panel { min-height: 0; }
+    .hero__brand { display: inline-flex; }
   }
-  .hero__user {
-    color: var(--orange-ink);
-    font-weight: 600;
+  .hero__brand {
+    display: none;
+    position: absolute;
+    z-index: 3;
+    top: clamp(1.25rem, 3cqi, 2rem);
+    left: clamp(1.25rem, 3cqi, 2rem);
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
   }
-  .hero__title {
-    font-size: clamp(2rem, 1.1rem + 2.6vw, 3.5rem);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.045em;
-    text-wrap: balance;
+  .hero__brand :global(img) {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    border: 2px solid #f7faff;
   }
-  .hero__title em {
-    font-style: normal;
-    color: var(--orange-ink);
+
+  .hero__name {
+    position: absolute;
+    z-index: -1;
+    top: clamp(4.5rem, 12cqi, 7.5rem);
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-variation-settings: 'wdth' 62;
+    font-stretch: 62%;
+    font-size: 30cqi;
+    line-height: 0.8;
+    letter-spacing: -0.02em;
+    color: #f7faff;
   }
-  .hero__typing {
+  .hero__tag {
+    position: absolute;
+    z-index: 1;
+    font: 500 0.75rem var(--font-mono);
+    color: rgba(255, 248, 240, 0.7);
+  }
+  .hero__tag--open { top: clamp(3.4rem, 9.5cqi, 6rem); left: 4cqi; }
+  .hero__tag--close { top: calc(clamp(4.5rem, 12cqi, 7.5rem) + 24.5cqi); right: 4cqi; }
+
+  .hero__photo,
+  .hero__panel :global(picture) {
+    position: absolute;
+    z-index: 0;
+    bottom: 0;
+    left: 50%;
+    translate: -40% 0;
+    height: 92%;
+    width: auto;
+    max-width: none;
+  }
+  .hero__panel :global(picture img) {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    filter: drop-shadow(0 30px 40px rgba(8, 24, 80, 0.35));
+  }
+  .hero__shade {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 45%;
+    background: linear-gradient(transparent, rgba(8, 24, 80, 0.55));
+    pointer-events: none;
+  }
+
+  .hero__foot {
+    position: absolute;
+    z-index: 2;
+    left: clamp(1.25rem, 3cqi, 2rem);
+    right: clamp(1.25rem, 3cqi, 2rem);
+    bottom: clamp(1.25rem, 3cqi, 2rem);
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+  .hero__kicker {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 0 0.6ch;
-    min-height: 2.6rem;
-    padding: 0.55rem 0.9rem;
-    border-radius: 0.75rem;
-    background: var(--ink);
-    color: #f3ede6;
-    font-family: var(--font-mono);
-    font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
-    width: fit-content;
-    max-width: 100%;
-  }
-  .hero__typing-key {
-    color: #8fd6a8;
-  }
-  .hero__typing-word {
-    color: var(--orange-2);
-  }
-  .hero__typing .caret {
-    margin-left: -0.6ch;
-    color: var(--orange-2);
-  }
-  .caret {
-    display: inline-block;
-    width: 0.55em;
-    height: 1.1em;
-    margin-left: 1px;
-    background: currentColor;
-    vertical-align: text-bottom;
-    animation: blink 1s steps(1) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  .hero__roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.25rem;
-  }
-  .hero__roles li {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    gap: 0.6rem;
+    font: 600 0.75rem var(--font-mono);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--muted);
   }
-  .hero__roles li::before {
-    content: '/ ';
-    color: var(--orange-ink);
+  .hero__kicker::before { content: ''; width: 1.25rem; height: 1px; background: currentColor; }
+  .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; }
+  .hero__btn,
+  .hero__dl,
+  .hero__nav a,
+  .hero__brand {
+    text-decoration: none;
   }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
+  .hero__btn,
+  .hero__dl {
+    display: inline-flex;
     align-items: center;
-    gap: 0.75rem 1.25rem;
+    gap: 0.9rem;
+    padding: 0.4rem 0.4rem 0.4rem 1.3rem;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: transform 0.3s var(--ease-out);
+  }
+  .hero__btn { background: #f7faff; color: var(--ink); }
+  .hero__btn:hover,
+  .hero__dl:hover { transform: translateY(-2px); }
+  .hero__btn-dot {
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
   }
   .hero__link {
     font-weight: 600;
-    text-underline-offset: 0.25em;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 6px;
   }
-  .hero__meta {
-    display: grid;
-    gap: 0.9rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgba(22, 20, 18, 0.1);
-  }
-  .hero__trust {
+  .hero__proof {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-  .hero__trust span {
-    padding: 0.3rem 0.75rem;
+  .hero__proof li {
+    padding: 0.35rem 0.75rem;
     border-radius: 999px;
-    background: var(--paper);
+    background: rgba(5, 15, 55, 0.28);
+    backdrop-filter: blur(6px);
     font-size: 0.8125rem;
   }
-  .hero__cv {
+  .hero__proof b { font-weight: 800; }
+
+  /* ── Cream card ── */
+  .hero__card {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 1.25rem;
-    font-size: 0.875rem;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 2.5vw, 2rem);
+    border-radius: clamp(1.25rem, 2.5vw, 2rem);
+    background: #fbfcff;
+    overflow: auto;
   }
-
-  /* ── Stage: dark workspace with the portrait ── */
-  .hero__stage {
-    position: relative;
-    container-type: inline-size;
-    overflow: hidden;
-    min-height: min(125vw, 36rem);
-    border-radius: var(--radius);
-    background: #14110f;
-    isolation: isolate;
+  .hero__nav {
+    display: none;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    font-weight: 500;
   }
-  .hero__grid {
-    position: absolute;
-    inset: 0;
-    z-index: -3;
-    background-image:
-      linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-    background-size: 32px 32px;
-    mask-image: radial-gradient(90% 80% at 60% 55%, #000 40%, transparent 100%);
-    animation: grid-pan 24s linear infinite;
+  .hero__nav a:hover { color: var(--orange-ink); }
+  @media (min-width: 1024px) {
+    .hero__nav { display: flex; margin-bottom: auto; }
   }
-  @keyframes grid-pan {
-    to {
-      background-position: 32px 32px;
-    }
+  .hero__intro {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.1rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.045em;
   }
-  .hero__glow {
-    position: absolute;
-    z-index: -2;
-    width: 80cqi;
-    aspect-ratio: 1;
-    right: -6cqi;
-    bottom: -20cqi;
-    border-radius: 50%;
-    background: radial-gradient(circle, var(--orange) 0%, rgba(255, 122, 47, 0.45) 42%, transparent 70%);
-    animation: pulse 6s ease-in-out infinite;
+  .hero__intro em { font-style: normal; color: var(--orange-ink); }
+  .hero__points {
+    display: grid;
+    gap: 0.4rem;
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  @keyframes pulse {
-    50% {
-      transform: scale(1.06);
-      opacity: 0.85;
-    }
-  }
-  .hero__glyphs li {
-    position: absolute;
-    z-index: -1;
-    font-family: var(--font-mono);
-    font-weight: 700;
-    color: rgba(255, 145, 71, 0.4);
-    font-size: clamp(1rem, 3cqi, 1.6rem);
-    animation: drift 9s ease-in-out infinite;
-  }
-  .hero__glyphs li:nth-child(1) { top: 50%; left: 5%; }
-  .hero__glyphs li:nth-child(2) { top: 10%; right: 8%; animation-delay: -2s; }
-  .hero__glyphs li:nth-child(3) { top: 30%; right: 4%; animation-delay: -4s; }
-  .hero__glyphs li:nth-child(4) { top: 64%; left: 36%; animation-delay: -1s; }
-  .hero__glyphs li:nth-child(5) { top: 4%; left: 72%; animation-delay: -6s; }
-  .hero__glyphs li:nth-child(6) { bottom: 40%; left: 50%; animation-delay: -3s; }
-  @keyframes drift {
-    50% {
-      transform: translateY(-14px) rotate(6deg);
-    }
-  }
-
-  /* Giant outlined name behind the portrait */
-  .hero__word {
-    position: absolute;
-    z-index: -1;
-    left: -1%;
-    bottom: -3%;
-    margin: 0;
-    font: 800 25cqi/0.8 var(--font-display);
-    letter-spacing: -0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.16);
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  /* Orbit lines behind her, with one orange planet */
-  .hero__orbit {
-    position: absolute;
-    z-index: -1;
-    right: -14cqi;
-    top: 10%;
-    width: 86cqi;
-    aspect-ratio: 1;
-  }
-  .hero__orbit span {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
-  }
-  .hero__orbit span + span { inset: 16%; border-style: dashed; border-color: rgba(255, 145, 71, 0.35); }
-  .hero__orbit i {
-    position: absolute;
-    inset: 0;
-    animation: spin 18s linear infinite;
-  }
-  .hero__orbit i::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: -7px;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--orange);
-    box-shadow: 0 0 18px var(--orange);
-  }
-
-  .hero__photo,
-  .hero__stage :global(picture) {
-    position: absolute;
-    bottom: 0;
-    right: -3%;
-    height: 94%;
-    width: auto;
-    max-width: none;
-    z-index: 0;
-  }
-  .hero__stage :global(picture img),
-  .hero__stage > :global(img) {
-    height: 100%;
-    width: auto;
-    max-width: none;
-    filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55));
-  }
-
-  /* Rotating badge */
-  .hero__ring {
-    position: absolute;
-    z-index: 3;
-    left: 6%;
-    bottom: 6%;
-    width: clamp(6.5rem, 22cqi, 9.5rem);
-    overflow: visible;
-  }
-  .hero__ring-text {
-    transform-origin: 100px 100px;
-    animation: spin 22s linear infinite;
-  }
-  .hero__ring text {
-    font: 700 13px var(--font-mono);
-    fill: rgba(255, 255, 255, 0.85);
-  }
-  .hero__ring circle { fill: var(--orange); }
-  .hero__ring .hero__ring-core { font: 800 30px var(--font-mono); fill: #14110f; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* Floating stat stickers */
-  .hero__chip {
-    position: absolute;
-    z-index: 3;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.55rem 0.9rem;
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font: 500 0.8125rem/1 var(--font-sans);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
-    animation: float 6s ease-in-out infinite;
-  }
-  .hero__chip b { font-weight: 800; font-size: 1.05rem; color: var(--orange-ink); }
-  .hero__chip--a { left: 5%; top: 58%; transform: rotate(-4deg); }
-  .hero__chip--b { right: 4%; bottom: 24%; animation-delay: -3s; }
-  .hero__chip-dot { width: 8px; height: 8px; border-radius: 50%; background: #39c46d; box-shadow: 0 0 0 4px rgba(57, 196, 109, 0.2); }
-  @keyframes float { 50% { translate: 0 -8px; } }
+  .hero__points li::before { content: '— '; color: var(--orange); }
 
   .hero__mail {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.6rem;
-    margin-top: 1.2rem;
-    font: 500 0.9rem var(--font-mono);
+    font: 500 0.875rem var(--font-mono);
   }
   .hero__mail a {
     text-decoration: underline;
@@ -487,175 +337,60 @@ const building = ['WordPress websites', 'WooCommerce stores', 'custom page templ
   .hero__copybtn:hover,
   .hero__copybtn.is-done { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-  /* Floating windows */
-  .win {
-    position: absolute;
-    z-index: 2;
-    border-radius: 0.8rem;
-    background: rgba(28, 24, 22, 0.9);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(8px);
-    color: #f3ede6;
-    animation: float 7s ease-in-out infinite;
+  .hero__resume { display: grid; gap: 0.75rem; margin-top: auto; }
+  .hero__label {
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  @keyframes float {
-    50% {
-      transform: translateY(-8px);
-    }
-  }
-  .win__bar {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.5rem 0.7rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .win__bar i {
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: #4a423d;
-  }
-  .win__bar i:first-child { background: #ff6b5a; }
-  .win__bar i:nth-child(2) { background: #ffbf3c; }
-  .win__bar i:nth-child(3) { background: #39c46d; }
-
-  .editor {
-    top: 5%;
-    left: 4%;
-    width: min(54cqi, 23rem);
-  }
-  .editor__tabs {
-    display: flex;
-    gap: 0.25rem;
-    margin-left: 0.5rem;
-    overflow: hidden;
-  }
-  .editor__tab {
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.35rem;
-    font: 500 0.6875rem/1.4 var(--font-mono);
-    color: #9b918a;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  .editor__tab.is-on {
-    background: rgba(255, 255, 255, 0.1);
-    color: #f3ede6;
-  }
-  .editor__code {
-    margin: 0;
-    padding: 0.7rem 0.8rem 0.9rem;
-    min-height: 12.4em;
-    font: 400 clamp(0.625rem, 1.85cqi, 0.78rem) / 1.65 var(--font-mono);
-    white-space: pre;
-    overflow: hidden;
-    font-variant-ligatures: none;
-  }
-  .editor__code :global(.ln) {
-    display: block;
-  }
-  .editor__code :global(.ln__n) {
-    display: inline-block;
-    width: 1.8em;
-    color: #5e5650;
-  }
-  .editor__code :global(.t-k) { color: #ff9147; }
-  .editor__code :global(.t-f) { color: #7cc7ff; }
-  .editor__code :global(.t-s) { color: #8fd6a8; }
-  .editor__code :global(.t-a) { color: #e7b7ff; }
-  .editor__code :global(.t-n) { color: #ffd479; }
-  .editor__code :global(.t-p) { color: #d9d1ca; }
-  .editor__code :global(.caret) {
-    color: var(--orange-2);
-    width: 0.5em;
-  }
-
-  .preview {
-    left: 4%;
-    bottom: 5%;
-    width: min(36cqi, 14rem);
-    animation-delay: -3s;
-  }
-  .preview__url {
-    margin-left: 0.5rem;
-    padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
-    font: 0.625rem var(--font-mono);
-    color: #9b918a;
-  }
-  .preview__page {
+  .hero__rcard {
     display: grid;
-    gap: 0.4rem;
-    padding: 0.7rem;
-    background: #f4f1ec;
-    border-radius: 0 0 0.8rem 0.8rem;
+    gap: 0.25rem;
+    padding: 1rem;
+    border-radius: 1rem;
+    background: #eaf0fb;
   }
-  .pb {
-    display: block;
-    height: 0.5rem;
-    border-radius: 0.25rem;
-    background: #d9d2ca;
+  .hero__rname { font-size: 1.125rem; font-weight: 700; letter-spacing: -0.02em; }
+  .hero__rrole { font-size: 0.875rem; color: var(--muted); }
+  .hero__dl {
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    background: #0b1533;
+    color: #f7faff;
   }
-  .pb--nav { height: 0.55rem; background: #161412; }
-  .pb--hero { height: 2.6rem; background: linear-gradient(120deg, var(--orange), var(--orange-2)); }
-  .pb--line { width: 85%; }
-  .pb--short { width: 55%; }
-  .pb-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
-  .pb--card { height: 1.8rem; background: #e7e0d8; }
-
-  .term {
-    top: 37%;
-    left: 4%;
-    max-width: min(58cqi, 19rem);
-    padding: 0.6rem 0.8rem;
-    font: 0.6875rem/1.6 var(--font-mono);
-    animation-delay: -5s;
+  .hero__meta {
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
   }
-  .term__ps { color: var(--orange-2); }
-  .term__out { color: #8fd6a8; }
+  .hero__meta a { text-decoration: underline; text-underline-offset: 3px; }
+  .hero__avail {
+    display: grid;
+    gap: 0.3rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .hero__avail span {
+    font: 700 0.75rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange-ink);
+  }
 
   @media (max-width: 639.98px) {
-    .hero__stage { min-height: 31rem; }
-    .hero__stage :global(picture), .hero__photo { right: -14%; height: 84%; }
-    .hero__ring { bottom: auto; top: 30%; left: 4%; }
-    .hero__chip--a { top: 56%; }
-    .hero__chip--b { bottom: 30%; }
-    .editor { width: 58cqi; }
-    .editor__code { font-size: 0.5625rem; }
-    .hero__chip { font-size: 0.75rem; padding: 0.45rem 0.7rem; }
-    .hero__chip--b { display: none; }
-    .preview { display: none; }
-    .term { top: auto; bottom: 4%; left: 4%; right: auto; max-width: 72cqi; }
-  }
-
-  /* The preview page assembles itself, in step with the code being typed. */
-  .hero__stage.is-live .pb {
-    animation: build 6.4s ease-out infinite both;
-  }
-  .hero__stage.is-live .pb--hero { animation-delay: 0.4s; }
-  .hero__stage.is-live .pb--line { animation-delay: 0.8s; }
-  .hero__stage.is-live .pb--short { animation-delay: 1s; }
-  .hero__stage.is-live .pb--card:nth-child(1) { animation-delay: 1.3s; }
-  .hero__stage.is-live .pb--card:nth-child(2) { animation-delay: 1.5s; }
-  .hero__stage.is-live .pb--card:nth-child(3) { animation-delay: 1.7s; }
-  @keyframes build {
-    0% { opacity: 0; transform: translateY(6px) scaleX(0.6); transform-origin: left; }
-    12%, 88% { opacity: 1; transform: none; }
-    100% { opacity: 0; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .hero__grid, .hero__glow, .hero__glyphs li, .win, .caret, .hero__orbit i, .hero__ring-text, .hero__chip {
-      animation: none !important;
-    }
+    .hero__name { font-size: 31cqi; top: 5.5rem; }
+    .hero__tag--open { top: 4.4rem; }
+    .hero__tag--close { top: calc(5.5rem + 25.5cqi); }
+    .hero__panel :global(picture), .hero__photo { height: 78%; translate: -48% 0; }
+    .hero__kicker { font-size: 0.6875rem; letter-spacing: 0.1em; }
   }
 </style>
 
 <script>
-  // Copy-email button.
   document.querySelectorAll<HTMLButtonElement>('.hero__copybtn[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
@@ -673,112 +408,4 @@ const building = ['WordPress websites', 'WooCommerce stores', 'custom page templ
       }, 2000);
     });
   });
-
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const stage = document.querySelector<HTMLElement>('[data-stage]');
-  const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-  // Everything pauses while the hero is off-screen or the tab is hidden.
-  let visible = true;
-  const waitVisible = async () => {
-    while (!visible || document.hidden) await sleep(300);
-  };
-  if (stage && !reduce) {
-    stage.classList.add('is-live');
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        stage.classList.toggle('is-live', visible);
-      }).observe(stage);
-    }
-  }
-
-  /* 1. Rotating "building:" word */
-  const rot = document.querySelector<HTMLElement>('[data-rotate]');
-  const word = rot?.querySelector<HTMLElement>('[data-rotate-word]');
-  if (rot && word && !reduce) {
-    const words: string[] = JSON.parse(rot.dataset.rotate!);
-    (async () => {
-      let i = 0;
-      for (;;) {
-        await sleep(2200);
-        await waitVisible();
-        for (let n = word.textContent!.length; n >= 0; n--) {
-          word.textContent = words[i].slice(0, n);
-          await sleep(26);
-        }
-        i = (i + 1) % words.length;
-        for (let n = 1; n <= words[i].length; n++) {
-          word.textContent = words[i].slice(0, n);
-          await sleep(55);
-        }
-      }
-    })();
-  }
-
-  /* 2. The editor types its code token by token, then switches file. */
-  const editor = document.querySelector<HTMLElement>('[data-editor]');
-  if (editor && !reduce) {
-    type Tok = [string, string];
-    const files: { name: string; lines: Tok[][] }[] = JSON.parse(editor.dataset.editor!);
-    const code = editor.querySelector<HTMLElement>('[data-code]')!;
-    const tabs = editor.querySelectorAll('.editor__tab');
-    const caret = document.createElement('span');
-    caret.className = 'caret';
-    (async () => {
-      let f = 0;
-      for (;;) {
-        tabs.forEach((t, i) => t.classList.toggle('is-on', i === f));
-        code.textContent = '';
-        for (let l = 0; l < files[f].lines.length; l++) {
-          const ln = document.createElement('span');
-          ln.className = 'ln';
-          const num = document.createElement('span');
-          num.className = 'ln__n';
-          num.textContent = String(l + 1);
-          ln.append(num);
-          code.append(ln);
-          for (const [cls, text] of files[f].lines[l]) {
-            const s = document.createElement('span');
-            s.className = `t-${cls}`;
-            ln.append(s, caret);
-            for (const ch of text) {
-              await waitVisible();
-              s.textContent += ch;
-              await sleep(ch === ' ' ? 10 : 32);
-            }
-          }
-          await sleep(150);
-        }
-        await sleep(2800);
-        f = (f + 1) % files.length;
-      }
-    })();
-  }
-
-  /* 3. The terminal runs WP-CLI commands. */
-  const term = document.querySelector<HTMLElement>('[data-term]');
-  if (term && !reduce) {
-    const cmds: [string, string][] = JSON.parse(term.dataset.term!);
-    const cmd = term.querySelector<HTMLElement>('[data-term-cmd]')!;
-    const out = term.querySelector<HTMLElement>('[data-term-out]')!;
-    (async () => {
-      let i = 0;
-      for (;;) {
-        cmd.textContent = '';
-        out.style.visibility = 'hidden';
-        await sleep(700);
-        for (const ch of cmds[i][0]) {
-          await waitVisible();
-          cmd.textContent += ch;
-          await sleep(60);
-        }
-        await sleep(450);
-        out.textContent = cmds[i][1];
-        out.style.visibility = 'visible';
-        await sleep(3400);
-        i = (i + 1) % cmds.length;
-      }
-    })();
-  }
 </script>

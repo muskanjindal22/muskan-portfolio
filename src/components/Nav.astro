@@ -50,6 +50,11 @@ const links = [
     z-index: 50;
     padding: 0.75rem var(--gutter);
     pointer-events: none;
+    transition: transform 0.45s var(--ease-out), opacity 0.3s;
+  }
+  /* On wide screens the hero carries its own links, so the bar slides in once you scroll. */
+  @media (min-width: 1024px) {
+    .nav:not(.is-scrolled) { transform: translateY(-140%); opacity: 0; }
   }
   .nav__bar {
     display: grid;
@@ -204,7 +209,7 @@ const links = [
   const nav = document.querySelector<HTMLElement>('.nav');
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
-  const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > 40);
+  const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > innerHeight * 0.6);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 

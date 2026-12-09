@@ -103,7 +103,7 @@ const columns = [
   .intro__pill {
     width: 1.5em;
     background: var(--orange);
-    color: #14110f;
+    color: var(--white);
     font: 800 0.38em var(--font-mono);
     rotate: 5deg;
   }
@@ -183,8 +183,9 @@ const columns = [
   .stat:nth-child(2) {
     background: var(--orange);
   }
-  .stat:nth-child(2) dt { color: rgba(20, 17, 15, 0.7); }
-  .stat:nth-child(2) dd span { color: var(--ink); }
+  .stat:nth-child(2) { color: var(--white); }
+  .stat:nth-child(2) dt { color: rgba(255, 255, 255, 0.8); }
+  .stat:nth-child(2) dd span { color: var(--white); }
   .stat:nth-child(3) { background: transparent; border: 1.5px solid var(--ink); }
   .stat { transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out), opacity 0.8s, transform 0.8s; }
   .stat:hover { translate: 0 -6px; rotate: -1deg; }

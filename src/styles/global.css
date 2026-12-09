@@ -13,9 +13,9 @@
   --ink-2: #24201d;
   --muted: #5e5853;
   --muted-dark: #b3aca5;
-  --orange: #ff7a2f;
-  --orange-2: #ff9147;
-  --orange-ink: #b8410a; /* orange for text on light backgrounds */
+  --orange: #2f6bff;
+  --orange-2: #6e9bff;
+  --orange-ink: #1d4ed8; /* accent (blue) for text on light backgrounds */
   --pink: #e6177a;
   --green: #16a34a;
   --violet: #5b3df5;
@@ -243,7 +243,7 @@ button {
 /* Buttons: pill + circular arrow */
 .btn {
   --_bg: var(--orange);
-  --_fg: var(--ink);
+  --_fg: var(--white);
   --_dot: var(--ink);
   --_dot-fg: var(--white);
   display: inline-flex;

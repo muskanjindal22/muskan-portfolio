@@ -1,8 +1,10 @@
 ---
+import { Picture } from 'astro:assets';
 import Arrow from './Arrow.astro';
+import portrait from '../assets/portrait-cut.png';
 import Todo from './Todo.astro';
 import Pixel from './Pixel.astro';
-import { contact, person, process, isTodo } from '../data/site';
+import { contact, person, isTodo } from '../data/site';
 
 const email = isTodo(contact.email) ? undefined : contact.email;
 ---
@@ -63,26 +65,16 @@ const email = isTodo(contact.email) ? undefined : contact.email;
 
     <div class="contact__panel" aria-hidden="true" data-reveal style="--d:1">
       <div class="contact__pixel"><p class="contact__bubble">Psst… she replies fast.</p><Pixel size={92} wave /></div>
-      <div class="launch">
-        <div class="launch__bar"><i></i><i></i><i></i><span>~/your-next-site</span></div>
-        <div class="launch__body">
-          <p class="launch__cmd"><span class="launch__ps">$</span> ./launch.sh</p>
-          {
-            process.map((p, i) => (
-              <p class="launch__line" style={`--i:${i}`}>
-                <span class="launch__n">[{i + 1}/{process.length}]</span>
-                <span class="launch__step">{p.step}</span>
-                <span class="launch__dots"></span>
-                <span class="launch__ok">done</span>
-              </p>
-            ))
-          }
-          <div class="launch__progress" style={`--i:${process.length}`}><span></span></div>
-          <p class="launch__live" style={`--i:${process.length + 1}`}>
-            <span class="launch__ps">→</span> Your site is live. Next step: say hello.<span class="launch__caret"></span>
-          </p>
-        </div>
-      </div>
+      <Picture
+        src={portrait}
+        formats={['webp']}
+        fallbackFormat="webp"
+        widths={[420, 640, 900]}
+        sizes="(min-width: 900px) 40vw, 90vw"
+        alt=""
+        class="contact__photo"
+        loading="lazy"
+      />
     </div>
   </div>
 </section>
@@ -183,114 +175,31 @@ const email = isTodo(contact.email) ? undefined : contact.email;
   }
   .contact__panel {
     position: relative;
-    min-height: 26rem;
-    padding-top: 7rem !important;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: 30rem;
     display: grid;
-    place-items: center;
-    padding: clamp(1.25rem, 3vw, 2.5rem);
+    place-items: end start;
+    padding: 0 0 0 6%;
     border-radius: var(--radius);
     background:
-      radial-gradient(60% 55% at 55% 40%, rgba(255, 210, 160, 0.55), transparent 70%),
-      linear-gradient(160deg, var(--orange-2) 0%, var(--orange) 55%, #f4661c 100%);
+      radial-gradient(60% 55% at 55% 40%, rgba(170, 205, 255, 0.55), transparent 70%),
+      linear-gradient(160deg, var(--orange-2) 0%, var(--orange) 55%, #1f4fd6 100%);
   }
-  .launch {
-    width: 100%;
-    max-width: 30rem;
-    border-radius: 0.9rem;
-    background: #14110f;
-    color: #f3ede6;
-    box-shadow: 0 30px 60px rgba(120, 40, 0, 0.35);
-    font: 0.8125rem/1.7 var(--font-mono);
-    font-variant-ligatures: none;
-  }
-  .launch__bar {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.6rem 0.8rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-  .launch__bar i {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: #ff6b5a;
-  }
-  .launch__bar i:nth-child(2) { background: #ffbf3c; }
-  .launch__bar i:nth-child(3) { background: #39c46d; }
-  .launch__bar span {
-    margin-left: 0.6rem;
-    font-size: 0.6875rem;
-    color: #9b918a;
-  }
-  .launch__body {
-    display: grid;
-    gap: 0.15rem;
-    padding: 1rem 1.1rem 1.3rem;
-  }
-  .launch__ps { color: var(--orange-2); }
-  .launch__cmd { margin-bottom: 0.4rem; }
-  .launch__line {
-    display: flex;
-    gap: 0.6rem;
-    align-items: baseline;
-  }
-  .launch__n { color: #6f655e; }
-  .launch__step { white-space: nowrap; }
-  .launch__dots {
-    flex: 1;
-    border-bottom: 1px dotted #4a423d;
-    transform: translateY(-0.3em);
-  }
-  .launch__ok { color: #8fd6a8; }
-  .launch__progress {
-    height: 0.35rem;
-    margin-block: 0.8rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    overflow: hidden;
-  }
-  .launch__progress span {
+  .contact__panel :global(picture) {
     display: block;
     height: 100%;
-    background: linear-gradient(90deg, var(--orange), var(--orange-2));
+    max-height: 34rem;
+    z-index: 0;
   }
-  .launch__live { color: #f3ede6; }
-  .launch__caret {
-    display: inline-block;
-    width: 0.5em;
-    height: 1.05em;
-    margin-left: 0.25rem;
-    background: var(--orange-2);
-    vertical-align: text-bottom;
-    animation: launch-blink 1s steps(1) infinite;
+  .contact__panel :global(img) {
+    display: block;
+    height: 100%;
+    max-height: 34rem;
+    width: auto;
+    margin-top: 3rem;
+    filter: drop-shadow(0 24px 30px rgba(8, 24, 80, 0.35));
   }
-  @keyframes launch-blink {
-    50% { opacity: 0; }
-  }
-
-  /* Lines print one after another once the panel scrolls into view. */
-  :global(.js) .contact__panel .launch__line,
-  :global(.js) .contact__panel .launch__live {
-    opacity: 0;
-    transform: translateX(-6px);
-  }
-  :global(.js) .contact__panel .launch__progress span {
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  :global(.js) .contact__panel.is-in .launch__line,
-  :global(.js) .contact__panel.is-in .launch__live {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.3s, transform 0.3s;
-    transition-delay: calc(0.4s + var(--i) * 0.45s);
-  }
-  :global(.js) .contact__panel.is-in .launch__progress span {
-    transform: none;
-    transition: transform calc(6 * 0.45s) linear 0.4s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .launch__caret { animation: none; }
-  }
+  .contact__pixel { z-index: 2; }
+  @media (max-width: 639.98px) { .contact__bubble { display: none; } }
 </style>
