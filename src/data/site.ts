@@ -8,6 +8,18 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import avaso from '../assets/work/avaso.jpg';
+import fidos from '../assets/work/fidos-fancy.jpg';
+import iaml from '../assets/work/iaml.jpg';
+import dramas from '../assets/work/chasing-dramas.jpg';
+import mmc from '../assets/work/mixed-migration.jpg';
+import artzone from '../assets/work/artzone4kids.jpg';
+import semper from '../assets/work/semperverus.jpg';
+import bike from '../assets/work/go-by-bike.jpg';
+import albion from '../assets/work/albion-classes.jpg';
+import gravity from '../assets/work/gravity.jpg';
+import bluetongue from '../assets/work/bluetongue.jpg';
+
 /** A placeholder value. Rendered visibly (dashed) by <Todo />-aware components. */
 export interface Todo {
   readonly todo: true;
@@ -28,6 +40,9 @@ export const person = {
   roles: ['WordPress Developer', 'Customer Success Manager', 'AI-Powered Web Creator'],
   employer: 'Seahawk Media Pvt. Ltd.',
   currentRole: 'Customer Success Manager + Developer',
+  location: 'Raipur, India',
+  availability: 'Open to freelance, agency and job offers',
+  intro: 'I build and deliver WordPress websites faster, with AI tools working alongside hands-on development, and I look after clients from first call to long after launch.',
   portraitAlt:
     'Muskan Jindal smiling, with long dark hair, wearing a bright magenta-pink shirt against a warm cream wall',
 } as const;
@@ -49,9 +64,13 @@ export const stats = [
 // ─── Contact & social ────────────────────────────────────────────────────────
 export const contact: {
   email: Maybe<string>;
+  phone: Maybe<string>;
+  resume: Maybe<string>;
   links: { label: string; href: Maybe<string> }[];
 } = {
   email: todo('Add your email address'),
+  phone: todo('Add your phone number (optional)'),
+  resume: todo('Add a link to your résumé PDF'),
   links: [
     { label: 'LinkedIn', href: todo('Add your LinkedIn profile URL') },
     { label: 'GitHub', href: 'https://github.com/muskanjindal22' },
@@ -72,87 +91,105 @@ export const about = {
 export const services = [
   {
     name: 'WordPress development',
-    short: 'WordPress',
-    body: 'Building WordPress websites from layout to launch, and keeping them working well afterwards.',
+    body: 'Responsive sites from Figma or PSD designs and client requirements: built, customised and maintained.',
+    tags: ['Gutenberg', 'WooCommerce', 'Custom post types', 'Custom templates'],
   },
   {
     name: 'Page builder sites',
-    short: 'Page builders',
-    body: 'Designing and building pages visually with page builders, so content stays easy to edit after handover.',
+    body: 'Elementor, WPBakery, Divi, Avada and more, built so clients can keep editing their own content after handover.',
+    tags: ['Elementor', 'WPBakery', 'Divi', 'Avada'],
   },
   {
-    name: 'Customer success & support',
-    short: 'Customer success',
-    body: 'Being the person clients can reach: understanding the request, keeping them updated and seeing it through to resolution.',
+    name: 'Customer success & project management',
+    body: 'Requirement analysis, client calls, task coordination, progress reporting, documentation and handoff.',
+    tags: ['Client calls', 'Reporting', 'Handoff'],
   },
   {
-    name: 'AI-assisted development',
-    short: 'AI-assisted',
-    body: 'Using AI tools alongside hands-on development to speed up routine work, then reviewing everything with care.',
+    name: 'AI-assisted building',
+    body: 'Websites built with AI tools in the workflow, to get from brief to working site faster, reviewed by hand.',
+    tags: ['AI-built sites', 'Faster delivery'],
   },
 ] as const;
 
-// ─── Selected work (placeholders until real projects are supplied) ──────────
+/** Capabilities shown alongside services (from real project work). */
+export const capabilities = [
+  { name: 'Membership & directory', body: 'Ultimate Member account templates and an Elementor directory page.' },
+  { name: 'WooCommerce', body: 'Add-to-cart flows, subscriptions and time-slot features.' },
+  { name: 'Registration & forms', body: 'OTP verification with SMS Alert, and Elementor forms.' },
+  { name: 'Custom content', body: 'Custom post types, including a Pods-based CPT.' },
+] as const;
+
+// ─── Selected work ───────────────────────────────────────────────────────────
+export type ProjectKind = 'ai' | 'shop' | 'reg' | 'dir' | 'other';
+export const projectFilters: { key: ProjectKind | 'all'; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'ai', label: 'AI-built' },
+  { key: 'shop', label: 'E-commerce' },
+  { key: 'reg', label: 'Registration' },
+  { key: 'dir', label: 'Directory' },
+  { key: 'other', label: 'Other' },
+];
+
 export interface Project {
-  title: Maybe<string>;
-  category: Maybe<string>;
-  year: Maybe<string>;
-  summary: Maybe<string>;
-  url: Maybe<string>;
-  /** Optional screenshot in src/assets/work/. Leave undefined to show the generated poster. */
-  image?: ImageMetadata;
-  /** Poster colours for the generated preview. */
-  tone: 'magenta' | 'peach' | 'plum' | 'cream';
+  title: string;
+  category: string;
+  kind: ProjectKind;
+  url: string;
+  /** Full-page screenshot: it scrolls inside the frame on hover. */
+  image: ImageMetadata;
 }
 
 export const projects: Project[] = [
-  {
-    title: todo('Project 1 name'),
-    category: todo('Type, e.g. WordPress site'),
-    year: todo('Year'),
-    summary: todo('One-line description of the project and your role'),
-    url: todo('Live URL or case study link'),
-    tone: 'magenta',
-  },
-  {
-    title: todo('Project 2 name'),
-    category: todo('Type'),
-    year: todo('Year'),
-    summary: todo('One-line description'),
-    url: todo('Link'),
-    tone: 'plum',
-  },
-  {
-    title: todo('Project 3 name'),
-    category: todo('Type'),
-    year: todo('Year'),
-    summary: todo('One-line description'),
-    url: todo('Link'),
-    tone: 'peach',
-  },
-  {
-    title: todo('Project 4 name'),
-    category: todo('Type'),
-    year: todo('Year'),
-    summary: todo('One-line description'),
-    url: todo('Link'),
-    tone: 'cream',
-  },
+  { title: 'AVASO', category: 'AI-built', kind: 'ai', url: 'https://avasostaging.kinsta.cloud/', image: avaso },
+  { title: 'Fido’s Fancy', category: 'E-commerce', kind: 'shop', url: 'https://fidosfancy.com/', image: fidos },
+  { title: 'IAML', category: 'Registration', kind: 'reg', url: 'https://www.iaml.info/', image: iaml },
+  { title: 'Chasing Dramas', category: 'Directory', kind: 'dir', url: 'https://www.chasingdramas.com/', image: dramas },
+  { title: 'Mixed Migration Centre', category: 'Research and publishing', kind: 'other', url: 'https://mixedmigration.org/', image: mmc },
+  { title: 'ArtZone4Kids', category: 'Children’s art studio', kind: 'other', url: 'https://artzone4kids.com', image: artzone },
+  { title: 'SemperVerus', category: 'AI-built', kind: 'ai', url: 'https://semperverus.com/', image: semper },
+  { title: 'Go By Bike', category: 'AI-built', kind: 'ai', url: 'https://www.gobybikepdx.com/', image: bike },
+  { title: 'Albion Classes', category: 'Education', kind: 'other', url: 'https://albionclasses.com/', image: albion },
+  { title: 'Gravity Trampoline Park', category: 'Entertainment', kind: 'other', url: 'https://gravitykokomo.com/', image: gravity },
+  { title: 'Bluetongue Gallery', category: 'Art gallery', kind: 'other', url: 'https://mybluetonguegallery.com/', image: bluetongue },
 ];
 
-// ─── Career (one company, three roles) ───────────────────────────────────────
+/** More live sites (no screenshots). */
+export const moreSites = [
+  'en.fit-ift.org',
+  'inapp.com',
+  'moranlogistics.com',
+  'indiahoney.org',
+  'weddingsbypamela.com',
+  'spearity.com',
+  'dotkrause.com',
+  'revatikhattar.com',
+  'highmountainyouth.org',
+  'soma-accountants.ca',
+  'lobiondolaw.com',
+  'alkpositive.org.au',
+  'kansaszencenter.org',
+  'morgancreekfoundation.org',
+  'polyhymniasings.org',
+  'privatetoursofnyc.com',
+  'golfrangenetting.com',
+  'valleydrillinginc.com',
+  'fabiolavelasquezphotography.com',
+  'canyonroadarts.com',
+];
+
+// ─── Career (Seahawk Media: one company, three roles) ───────────────────────
 export const career = [
   {
     role: 'Web Developer',
     period: '2021–2024',
     start: '2021',
-    note: 'Where it started: building WordPress websites day in, day out.',
+    note: 'Joined Seahawk Media in April 2021, turning Figma and PSD designs into responsive WordPress sites.',
   },
   {
     role: 'Senior Web Developer',
     period: '2025–2026',
     start: '2025',
-    note: 'More responsibility on the development side, with the experience of hundreds of projects behind me.',
+    note: 'More ownership of builds and project delivery, with hundreds of projects behind me.',
   },
   {
     role: 'Customer Success Manager + Developer',
@@ -162,49 +199,63 @@ export const career = [
   },
 ] as const;
 
+export const earlier: { role: string; org: string; period: Maybe<string> }[] = [
+  { role: 'Frontend Developer Intern', org: 'Widhya', period: 'Aug–Oct 2020' },
+  { role: 'WordPress Developer', org: 'Project Lakshya (NGO)', period: todo('Dates') },
+];
+
+export const education = {
+  degree: 'B.E. Computer Science and Engineering',
+  school: 'Shri Shankaracharya Institute of Professional Management and Technology, Raipur',
+  score: '74.2%',
+  certifications: ['Core Java and Bootstrap (INNOLATE)'],
+  languages: [
+    { name: 'English', level: 'Full professional' },
+    { name: 'Hindi', level: 'Native' },
+    { name: 'Marwadi', level: 'Elementary' },
+  ],
+} as const;
+
+/** Kinds of sites from the résumé profile. */
+export const siteTypes = ['Corporate', 'Multilingual', 'E-commerce', 'Directory', 'Job portal', 'Forum', 'Healthcare', 'Legal'];
+
 // ─── Skills & tools ──────────────────────────────────────────────────────────
 export const skills: { group: string; items: Maybe<string>[] }[] = [
-  { group: 'WordPress', items: [todo('Themes / plugins / tools you use most')] },
-  { group: 'Page builders', items: [todo('Which page builders you use')] },
-  { group: 'Front-end', items: [todo('Front-end technologies, e.g. languages you write')] },
-  { group: 'AI tools', items: [todo('AI tools in your workflow')] },
-  { group: 'Customer success', items: [todo('Support / CRM / ticketing tools you use')] },
+  {
+    group: 'WordPress',
+    items: ['WordPress', 'Gutenberg', 'WooCommerce', 'Custom page templates', 'Custom post types (Pods)'],
+  },
+  { group: 'Page builders', items: ['Elementor', 'WPBakery', 'Divi', 'Avada', 'Greenshift', 'Webflow', 'BoldGrid'] },
+  {
+    group: 'Front-end',
+    items: ['HTML5', 'CSS3', 'JavaScript', 'jQuery', 'Bootstrap', 'Responsive design', 'Cross-browser testing'],
+  },
+  {
+    group: 'Integrations',
+    items: ['Basic PHP', 'Third-party plugins', 'Forms', 'Membership', 'Directory', 'Subscription flows'],
+  },
+  { group: 'AI tools', items: [todo('List the AI tools in your workflow')] },
+  {
+    group: 'Client success',
+    items: ['Requirement analysis', 'Client calls', 'Task coordination', 'Progress reporting', 'Documentation & handoff'],
+  },
 ];
 
 // ─── Process ─────────────────────────────────────────────────────────────────
 export const process = [
-  {
-    step: 'Listen',
-    track: 'Both',
-    body: 'Every project and every ticket starts the same way: understanding what the client actually needs before touching anything.',
-  },
-  {
-    step: 'Plan',
-    track: 'Development',
-    body: 'Agree on structure, pages and priorities up front, so there are no surprises halfway through the build.',
-  },
-  {
-    step: 'Build',
-    track: 'Development',
-    body: 'Develop in WordPress, with page builders where they fit and AI-assisted tools to speed up the repetitive parts.',
-  },
-  {
-    step: 'Review',
-    track: 'Development',
-    body: 'Check the work properly on different screen sizes before anyone else has to point out a problem.',
-  },
-  {
-    step: 'Support',
-    track: 'Customer success',
-    body: 'Stay reachable after launch. Clear updates, honest timelines and following each request through to the end.',
-  },
+  { step: 'Discovery', track: 'Customer success', body: 'Requirement analysis and a first call to understand what the client actually needs.' },
+  { step: 'Planning', track: 'Both', body: 'Structure, pages, priorities and tasks agreed up front, so there are no surprises mid-build.' },
+  { step: 'Design / build with AI', track: 'Development', body: 'Building in WordPress from Figma or PSD, with AI tools speeding up the repetitive parts.' },
+  { step: 'Review', track: 'Development', body: 'Responsive and cross-browser testing before anyone else has to point out a problem.' },
+  { step: 'Launch', track: 'Both', body: 'Going live with documentation and a proper handoff, so the client can run their own site.' },
+  { step: 'Support', track: 'Customer success', body: 'Staying reachable after launch: clear updates, progress reporting and following each request through.' },
 ] as const;
 
 // ─── FAQ ─────────────────────────────────────────────────────────────────────
 export const faqs = [
   {
     q: 'What kinds of websites do you work on?',
-    a: 'WordPress websites. That’s been the focus of my work at Seahawk Media since 2021. If you’re not sure whether your project is a fit, just ask.',
+    a: 'WordPress websites of many kinds: corporate, multilingual, e-commerce, directory, job portal, forum, healthcare and legal sites. If you’re not sure whether your project is a fit, just ask.',
   },
   {
     q: 'How much WordPress experience do you have?',
@@ -212,11 +263,11 @@ export const faqs = [
   },
   {
     q: 'Which page builders and technologies do you use?',
-    a: 'I work in WordPress with page builders and front-end code, choosing whichever fits the project and the client who will be editing it later.',
+    a: 'Elementor, WPBakery, Divi, Avada, Greenshift, Webflow and BoldGrid, plus Gutenberg and WooCommerce. On the front end: HTML5, CSS3, JavaScript, jQuery and Bootstrap, with basic PHP for integrations.',
   },
   {
     q: 'What does your development approach look like?',
-    a: 'Listen, plan, build, review, support. I like to agree on the structure early, build carefully, check the result across screen sizes, and stay around after launch.',
+    a: 'Discovery, planning, design and build with AI, review, launch and support. I agree the structure early, build from your Figma or PSD designs, test across screens and browsers, and stay around after launch.',
   },
   {
     q: 'Do you use AI-assisted tools?',
@@ -228,6 +279,6 @@ export const faqs = [
   },
   {
     q: 'How can I reach you?',
-    a: 'Use the contact section at the bottom of this page. Email is the quickest way, and you can find me on LinkedIn too.',
+    a: 'Use the contact section at the bottom of this page. I’m open to freelance, agency and job offers.',
   },
 ] as const;

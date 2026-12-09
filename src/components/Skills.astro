@@ -2,137 +2,116 @@
 import { skills } from '../data/site';
 import Todo from './Todo.astro';
 // Each row gets its own scale/indent so the list reads like a type specimen, not a grid.
-const rhythm = [
-  { size: 1, indent: 0 },
-  { size: 0.78, indent: 3 },
-  { size: 0.9, indent: 1 },
-  { size: 0.72, indent: 5 },
-  { size: 0.84, indent: 2 },
-];
+const rhythm = [1, 0.8, 0.92, 0.74, 0.86, 0.96];
 ---
 
-<section class="skills section" id="skills" aria-labelledby="skills-title">
+<section class="skills section theme-cream" id="skills" aria-labelledby="skills-title">
   <div class="wrap">
-    <div class="skills__head">
-      <p class="eyebrow" data-reveal><span>(05)</span><span>Skills &amp; tools</span></p>
-      <h2 class="display h2" id="skills-title" data-reveal>
-        The <em>toolkit</em>
-      </h2>
-    </div>
+    <p class="label" data-reveal><b>(05)</b> / Skills &amp; tools</p>
+    <h2 class="display h2 skills__title" id="skills-title" data-reveal>
+      The <span class="serif">toolkit</span>
+    </h2>
 
     <ul class="specimen">
       {
-        skills.map((g, i) => {
-          const r = rhythm[i % rhythm.length]!;
-          return (
-            <li class="spec" data-reveal style={`--s:${r.size}; --indent:${r.indent}`}>
-              <span class="spec__idx">{String(i + 1).padStart(2, '0')}</span>
-              <h3 class="spec__word display">{g.group}</h3>
-              <ul class="spec__items" aria-label={`${g.group} tools`}>
-                {g.items.map((it) => (
-                  <li>
-                    <Todo value={it} />
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })
+        skills.map((g, i) => (
+          <li class="spec" data-reveal style={`--s:${rhythm[i % rhythm.length]}; --indent:${(i * 3) % 7}`}>
+            <span class="spec__idx">0{i + 1}</span>
+            <h3 class="spec__word display">{g.group}</h3>
+            <ul class="spec__items" aria-label={`${g.group}`}>
+              {g.items.map((it) => (
+                <li>
+                  <Todo value={it} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
       }
     </ul>
   </div>
 </section>
 
 <style>
-  .skills {
-    background: var(--paper-2);
+  .skills__title {
+    margin: 1rem 0 clamp(2rem, 5vw, 4rem);
   }
-  .skills__head {
-    display: grid;
-    gap: 1.25rem;
-    margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
-  }
-
-  .specimen {
-    display: grid;
+  .skills__title .serif {
+    color: var(--magenta-deep);
   }
   .spec {
     display: grid;
     grid-template-columns: 2.5rem 1fr;
     grid-template-areas: 'idx word' '. items';
-    align-items: baseline;
-    gap: 0.5rem 1rem;
+    align-items: center;
+    gap: 0.75rem 1rem;
     padding-block: clamp(1rem, 2.5vw, 1.75rem);
     border-bottom: 1px solid var(--line);
   }
   .spec__idx {
     grid-area: idx;
-    font-family: var(--font-display);
-    font-style: italic;
-    color: var(--accent-deep);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--magenta-deep);
   }
   .spec__word {
     grid-area: word;
-    font-size: calc(var(--s) * clamp(3rem, 1.2rem + 8vw, 9.5rem));
-    font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.04em;
+    font-size: calc(var(--s) * clamp(3.5rem, 1.5rem + 9vw, 11rem));
     color: transparent;
-    -webkit-text-stroke: 1.5px var(--ink);
-    transition:
-      color 0.5s var(--ease-out),
-      letter-spacing 0.6s var(--ease-out);
+    -webkit-text-stroke: 1.5px var(--plum);
+    transition: letter-spacing 0.6s var(--ease-out);
   }
   .spec__items {
     grid-area: items;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    font-size: 0.9375rem;
+    gap: 0.4rem;
   }
   .spec__items li {
-    padding: 0.35rem 0.9rem;
+    padding: 0.35rem 0.85rem;
     border-radius: 999px;
-    background: var(--paper);
+    background: var(--plum);
+    color: var(--cream);
+    font-size: 0.875rem;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      transform 0.3s var(--ease-out);
   }
-  .spec__items li:has(.todo) {
-    padding: 0;
+  .spec__items li:hover {
+    background: var(--magenta);
+    color: var(--plum);
+    transform: translateY(-2px) rotate(-2deg);
+  }
+  .spec__items li:has(:global(.todo)) {
     background: none;
+    color: var(--muted-on-cream);
+    padding: 0;
   }
-  .spec__items .todo {
-    display: inline-block;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
-    color: var(--ink-soft);
-  }
-
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     .spec {
-      grid-template-columns: 3rem 1fr auto;
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 26rem);
       grid-template-areas: 'idx word items';
-      padding-left: calc(var(--indent) * 1.5rem);
+      padding-left: calc(var(--indent) * 1.25rem);
     }
     .spec__items {
       justify-content: flex-end;
-      max-width: 22rem;
     }
   }
-
-  /* Filled on hover, and on touch devices (no hover) always filled for legibility. */
-  @media (hover: hover) {
-    .spec:hover .spec__word {
-      color: var(--ink);
-      letter-spacing: -0.02em;
-    }
-    .spec:nth-child(odd):hover .spec__word {
-      color: var(--accent-deep);
-      -webkit-text-stroke-color: var(--accent-deep);
-      font-style: italic;
-    }
+  .spec:hover .spec__word {
+    color: var(--plum);
+    letter-spacing: 0.01em;
+  }
+  .spec:nth-child(odd):hover .spec__word {
+    color: transparent;
+    -webkit-text-stroke-color: transparent;
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
   @media (hover: none) {
     .spec__word {
-      color: var(--ink);
+      color: var(--plum);
       -webkit-text-stroke: 0;
     }
   }

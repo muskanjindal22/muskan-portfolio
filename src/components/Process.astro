@@ -2,42 +2,41 @@
 import { process } from '../data/site';
 ---
 
-<section class="process section" id="process" aria-labelledby="process-title">
-  <div class="wrap process__grid">
-    <div class="process__aside">
-      <p class="eyebrow" data-reveal><span>(06)</span><span>Process</span></p>
-      <h2 class="display h2" id="process-title" data-reveal>
-        How I <em>work</em>
-      </h2>
-      <p class="process__intro" data-reveal>
-        Development and customer success aren’t separate jobs to me. They’re the same loop: listen, build, and stay
-        around afterwards.
-      </p>
-      <ul class="process__legend" data-reveal aria-label="Legend">
-        <li><i class="dot dot--dev"></i> Development</li>
-        <li><i class="dot dot--cs"></i> Customer success</li>
-      </ul>
+<section class="process section theme-dark-2" id="process" aria-labelledby="process-title">
+  <div class="wrap">
+    <div class="process__head">
+      <div>
+        <p class="label" data-reveal><b>(06)</b> / Process</p>
+        <h2 class="display h2" id="process-title" data-reveal>
+          How I <span class="serif grad-text">work</span>
+        </h2>
+      </div>
+      <div class="process__side" data-reveal>
+        <p>Development and customer success aren’t separate jobs to me. They’re one loop, from first call to long after launch.</p>
+        <ul class="process__legend" aria-label="Legend">
+          <li><i class="dot dot--dev"></i> Development</li>
+          <li><i class="dot dot--cs"></i> Customer success</li>
+        </ul>
+      </div>
     </div>
 
-    <ol class="process__steps">
+    <ol class="track">
       {
         process.map((p, i) => (
-          <li class="pstep" data-reveal>
+          <li class="pstep" data-reveal style={`--d:${i % 3}`}>
             <span class="pstep__num display" aria-hidden="true">
-              {i + 1}
+              0{i + 1}
             </span>
-            <div>
-              <h3 class="pstep__title display">
-                <span class="sr-only">Step {i + 1}: </span>
-                {p.step}
-              </h3>
-              <p class="pstep__track">
-                {(p.track === 'Development' || p.track === 'Both') && <i class="dot dot--dev" />}
-                {(p.track === 'Customer success' || p.track === 'Both') && <i class="dot dot--cs" />}
-                {p.track === 'Both' ? 'Development & customer success' : p.track}
-              </p>
-              <p class="pstep__body">{p.body}</p>
-            </div>
+            <span class="pstep__node" aria-hidden="true">
+              {(p.track === 'Development' || p.track === 'Both') && <i class="dot dot--dev" />}
+              {(p.track === 'Customer success' || p.track === 'Both') && <i class="dot dot--cs" />}
+            </span>
+            <h3 class="pstep__title">
+              <span class="sr-only">Step {i + 1}: </span>
+              {p.step}
+            </h3>
+            <p class="pstep__track">{p.track === 'Both' ? 'Development & customer success' : p.track}</p>
+            <p class="pstep__body">{p.body}</p>
           </li>
         ))
       }
@@ -46,96 +45,136 @@ import { process } from '../data/site';
 </section>
 
 <style>
-  .process__grid {
+  .process__head {
     display: grid;
-    gap: clamp(3rem, 6vw, 5rem);
+    gap: 2rem;
+    margin-bottom: clamp(3rem, 7vw, 5rem);
+  }
+  .process__head h2 {
+    margin-top: 1rem;
   }
   @media (min-width: 900px) {
-    .process__grid {
-      grid-template-columns: 5fr 7fr;
-      align-items: start;
-    }
-    .process__aside {
-      position: sticky;
-      top: 7rem;
+    .process__head {
+      grid-template-columns: 1fr 24rem;
+      align-items: end;
     }
   }
-  .process__aside {
+  .process__side {
     display: grid;
-    gap: 1.25rem;
-  }
-  .process__intro {
-    color: var(--ink-soft);
-    max-width: 26rem;
+    gap: 1rem;
+    color: var(--muted);
   }
   .process__legend {
     display: flex;
     gap: 1.25rem;
-    font-size: 0.875rem;
-    color: var(--ink-soft);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
-  .process__legend li,
-  .pstep__track {
+  .process__legend li {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
   }
   .dot {
     display: inline-block;
-    width: 0.65rem;
-    height: 0.65rem;
+    width: 0.7rem;
+    height: 0.7rem;
     border-radius: 50%;
   }
   .dot--dev {
-    background: var(--ink);
+    background: var(--tangerine);
   }
   .dot--cs {
-    background: var(--accent);
+    background: var(--magenta);
   }
 
-  .process__steps {
+  .track {
     display: grid;
-    counter-reset: s;
+    gap: 0;
   }
   .pstep {
+    position: relative;
     display: grid;
-    grid-template-columns: clamp(4rem, 9vw, 7.5rem) 1fr;
-    gap: 1rem;
-    padding-block: clamp(1.75rem, 3vw, 2.5rem);
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.75rem 0 1.75rem 4.5rem;
     border-top: 1px solid var(--line);
   }
-  .pstep:last-child {
-    border-bottom: 1px solid var(--line);
-  }
   .pstep__num {
-    font-size: clamp(3.5rem, 2rem + 5vw, 6.5rem);
-    font-style: italic;
-    font-weight: 300;
-    line-height: 0.85;
+    position: absolute;
+    left: 0;
+    top: 1.5rem;
+    font-size: 3rem;
     color: transparent;
-    -webkit-text-stroke: 1.25px var(--accent-deep);
-    transition: color 0.5s var(--ease-out);
+    -webkit-text-stroke: 1.25px var(--cream);
+    transition: color 0.4s;
   }
   .pstep:hover .pstep__num {
-    color: var(--accent);
-    -webkit-text-stroke-color: var(--accent);
+    color: var(--magenta);
+    -webkit-text-stroke-color: var(--magenta);
+  }
+  .pstep__node {
+    display: flex;
+    gap: 0.3rem;
   }
   .pstep__title {
-    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.75rem);
-    font-weight: 400;
-    line-height: 1.1;
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 800;
+    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+    line-height: 1;
+    text-transform: uppercase;
   }
   .pstep__track {
-    margin-top: 0.4rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--ink-soft);
+    color: var(--muted);
   }
   .pstep__body {
-    margin-top: 0.75rem;
-    max-width: 34rem;
-    color: var(--ink-soft);
+    color: var(--muted);
+    max-width: 30rem;
+  }
+
+  /* Desktop: a horizontal line of six stops, numbers above, a rail through the nodes. */
+  @media (min-width: 1024px) {
+    .track {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.5rem;
+      position: relative;
+    }
+    .track::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 5.4rem;
+      height: 2px;
+      background: var(--grad);
+    }
+    .pstep {
+      padding: 0;
+      border: 0;
+    }
+    .pstep__num {
+      position: static;
+      font-size: 4rem;
+    }
+    .pstep__node {
+      position: relative;
+      z-index: 1;
+      margin-block: 0.4rem 0.75rem;
+      padding: 0.35rem;
+      width: max-content;
+      border-radius: 999px;
+      background: var(--plum-2);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+    .pstep__body {
+      font-size: 0.9375rem;
+    }
   }
 </style>

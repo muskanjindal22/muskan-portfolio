@@ -1,139 +1,171 @@
 ---
 import { Image } from 'astro:assets';
-import crop from '../assets/portrait-crop.jpg';
-import { about, person, career } from '../data/site';
+import wide from '../assets/portrait.jpg';
+import { about, person, career, siteTypes } from '../data/site';
 ---
 
-<section class="about section" id="about" aria-labelledby="about-title">
-  <div class="wrap about__grid">
-    <figure class="about__fig" data-reveal>
-      <div class="about__arch">
-        <Image
-          src={crop}
-          alt={person.portraitAlt}
-          widths={[360, 540, 720, 880]}
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
-          loading="lazy"
-          decoding="async"
-          layout="none"
-        />
-      </div>
-      <figcaption>
-        <span>{person.name}</span>
-        <span>{person.employer}</span>
-      </figcaption>
-    </figure>
+<section class="about section theme-cream" id="about" aria-labelledby="about-title">
+  <div class="wrap">
+    <p class="label" data-reveal><b>(01)</b> / About</p>
 
-    <div class="about__text">
-      <p class="eyebrow" data-reveal><span>(01)</span><span>About</span></p>
-      <h2 class="display h2 about__title" id="about-title" data-reveal>
-        Hello, I’m <em>Muskan.</em>
-      </h2>
-      <p class="about__lead display" data-reveal>{about.lead}</p>
-      <div class="about__body">
-        {about.paragraphs.map((p, i) => <p data-reveal style={`--d:${i}`}>{p}</p>)}
-      </div>
+    <h2 class="about__title display h2" id="about-title" data-reveal>
+      Hi, I’m <span class="serif">Muskan.</span>
+    </h2>
 
-      <p class="about__chain" data-reveal aria-label="Career at Seahawk Media in three roles">
-        {
-          career.map((c, i) => (
-            <>
-              <span>
-                <b>{c.start}</b> {c.role}
-              </span>
-              {i < career.length - 1 && <i aria-hidden="true">→</i>}
-            </>
-          ))
-        }
-      </p>
+    <div class="about__grid">
+      <figure class="about__fig" data-reveal>
+        <div class="about__frame">
+          <Image
+            src={wide}
+            alt={person.portraitAlt}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 900px) 55vw, 100vw"
+            loading="lazy"
+            decoding="async"
+            layout="none"
+          />
+        </div>
+        <figcaption class="label">
+          <span>{person.name}</span><span>{person.employer}</span>
+        </figcaption>
+      </figure>
+
+      <div class="about__text">
+        <p class="about__lead" data-reveal>{about.lead}</p>
+        {about.paragraphs.map((p, i) => <p class="about__p" data-reveal style={`--d:${i}`}>{p}</p>)}
+
+        <div class="about__types" data-reveal>
+          <p class="label">Sites I build</p>
+          <ul>
+            {siteTypes.map((t) => <li>{t}</li>)}
+          </ul>
+        </div>
+      </div>
     </div>
+
+    <ol class="about__chain" data-reveal aria-label="Career at Seahawk Media in three roles">
+      {
+        career.map((c) => (
+          <li>
+            <span class="about__yr display">{c.start}</span>
+            <span>{c.role}</span>
+          </li>
+        ))
+      }
+    </ol>
   </div>
 </section>
 
 <style>
+  .about {
+    padding-top: calc(var(--section-y) + 2rem);
+  }
+  .about__title {
+    margin-top: 1.25rem;
+  }
+  .about__title .serif {
+    color: var(--magenta-deep);
+  }
   .about__grid {
     display: grid;
-    gap: clamp(2.5rem, 6vw, 6rem);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    margin-top: clamp(2.5rem, 5vw, 4rem);
   }
   @media (min-width: 900px) {
     .about__grid {
-      grid-template-columns: 5fr 7fr;
+      grid-template-columns: 7fr 5fr;
       align-items: start;
     }
-    .about__fig {
-      position: sticky;
-      top: 7rem;
-    }
   }
-
-  .about__fig {
-    max-width: 30rem;
-  }
-  .about__arch {
+  .about__frame {
     overflow: hidden;
-    border-radius: 999px 999px 1.25rem 1.25rem;
-    aspect-ratio: 4 / 5;
-    background: var(--paper-2);
+    aspect-ratio: 5 / 4;
+    border-radius: var(--radius);
   }
-  .about__arch :global(img) {
+  .about__frame :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 20%;
-    transition: transform 1.2s var(--ease-out);
+    object-position: 62% 30%;
+    transition: transform 1.4s var(--ease-out);
   }
   .about__fig:hover :global(img) {
     transform: scale(1.04);
   }
   .about__fig figcaption {
-    display: flex;
     justify-content: space-between;
-    gap: 1rem;
+    width: 100%;
     margin-top: 0.9rem;
-    font-size: 0.8125rem;
-    color: var(--ink-soft);
   }
 
-  .about__title {
-    margin-top: 1.25rem;
-  }
-  .about__lead {
-    margin-top: clamp(1.75rem, 4vw, 3rem);
-    font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.75rem);
-    line-height: 1.15;
-    letter-spacing: -0.015em;
-    font-weight: 350;
-    max-width: 22ch;
-    text-wrap: balance;
-  }
-  .about__body {
+  .about__text {
     display: grid;
     gap: 1.25rem;
-    margin-top: 2rem;
-    max-width: 38rem;
-    color: var(--ink-soft);
+  }
+  .about__lead {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .about__p {
+    color: var(--fg-muted);
+  }
+  .about__types {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  .about__types ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .about__types li {
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: var(--plum);
+    color: var(--cream);
+    font-size: 0.875rem;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .about__types li:nth-child(3n + 2) {
+    background: var(--magenta);
+    color: var(--plum);
+  }
+  .about__types li:nth-child(3n + 3) {
+    background: var(--tangerine);
+    color: var(--plum);
   }
 
   .about__chain {
+    display: grid;
+    gap: 1px;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--line);
+  }
+  @media (min-width: 760px) {
+    .about__chain {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .about__chain li {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.6rem 0.9rem;
-    margin-top: 3rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--cream-2);
+    font-weight: 600;
   }
-  .about__chain b {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-weight: 400;
-    color: var(--accent-deep);
-    margin-right: 0.2em;
-  }
-  .about__chain i {
-    font-style: normal;
-    color: var(--ink-soft);
+  .about__yr {
+    font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
+    color: var(--magenta-deep);
   }
 </style>

@@ -1,42 +1,44 @@
 ---
+import { person } from '../data/site';
 const links = [
-  { href: '#about', label: 'About' },
-  { href: '#services', label: 'Services' },
   { href: '#work', label: 'Work' },
-  { href: '#career', label: 'Career' },
+  { href: '#services', label: 'Services' },
+  { href: '#resume', label: 'Résumé' },
   { href: '#faq', label: 'FAQ' },
 ];
 ---
 
 <nav class="nav" aria-label="Primary">
-  <div class="nav__inner">
-    <a class="nav__mark" href="#top" aria-label="Muskan Jindal, back to top">
-      <span class="display">Muskan</span><em class="display">Jindal</em>
-    </a>
+  <a class="nav__mark" href="#top" aria-label={`${person.name}, back to top`}>
+    <span class="nav__mono" aria-hidden="true">MJ</span>
+    <span class="nav__name">Muskan <em>Jindal</em></span>
+  </a>
 
-    <button
-      class="nav__toggle"
-      type="button"
-      aria-expanded="false"
-      aria-controls="nav-menu"
-      data-nav-toggle
-    >
-      <span class="nav__toggle-label">Menu</span>
-      <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
-    </button>
+  <p class="nav__meta" aria-hidden="true">
+    <span>{person.location}</span><span>/</span><span data-clock>IST</span>
+  </p>
 
-    <div class="nav__menu" id="nav-menu" data-nav-menu>
-      <ul>
-        {
-          links.map((l, i) => (
-            <li style={`--i:${i}`}>
-              <a href={l.href}>{l.label}</a>
-            </li>
-          ))
-        }
-      </ul>
-      <a class="btn nav__cta" href="#contact">Let’s talk</a>
-    </div>
+  <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="nav-menu" data-nav-toggle>
+    <span class="nav__toggle-label">Menu</span>
+    <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
+  </button>
+
+  <div class="nav__menu" id="nav-menu" data-nav-menu>
+    <ul>
+      {
+        links.map((l, i) => (
+          <li>
+            <a href={l.href}>
+              <span class="nav__idx" aria-hidden="true">
+                0{i + 1}
+              </span>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a class="btn nav__cta" href="#contact">Let’s talk</a>
   </div>
 </nav>
 
@@ -45,32 +47,70 @@ const links = [
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
-    padding: 0.75rem var(--gutter);
-  }
-  .nav__inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    max-width: var(--max);
-    margin-inline: auto;
-    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
-    border-radius: 999px;
-    background: color-mix(in oklab, var(--paper) 72%, transparent);
-    backdrop-filter: blur(14px) saturate(1.2);
-    -webkit-backdrop-filter: blur(14px) saturate(1.2);
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+    padding: 1rem var(--gutter);
+    color: var(--cream);
+    mix-blend-mode: normal;
+    transition:
+      background-color 0.4s var(--ease-out),
+      padding 0.4s var(--ease-out);
+  }
+  .nav.is-scrolled {
+    background: color-mix(in oklab, var(--plum) 82%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding-block: 0.6rem;
   }
   .nav__mark {
     display: inline-flex;
-    gap: 0.3em;
-    font-size: 1.25rem;
+    align-items: center;
+    gap: 0.75rem;
     text-decoration: none;
-    line-height: 1;
   }
-  .nav__mark em {
-    color: var(--accent-deep);
+  .nav__mono {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--grad);
+    color: var(--plum);
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+  .nav__name {
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 800;
+    font-size: 1.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .nav__name em {
+    font-family: var(--font-serif);
     font-weight: 300;
+    font-stretch: normal;
+    text-transform: none;
+    color: var(--magenta);
+  }
+  .nav__meta {
+    display: none;
+    gap: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  @media (min-width: 1100px) {
+    .nav__meta {
+      display: flex;
+    }
   }
 
   .nav__menu ul {
@@ -78,22 +118,28 @@ const links = [
     gap: 0.25rem;
   }
   .nav__menu ul a {
-    display: block;
-    padding: 0.5rem 0.9rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.5rem 0.85rem;
     border-radius: 999px;
     text-decoration: none;
-    font-weight: 500;
-    font-size: 0.95rem;
-    transition: background-color 0.3s var(--ease-out);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s var(--ease-out);
+  }
+  .nav__idx {
+    font-size: 0.625rem;
+    color: var(--magenta);
   }
   .nav__menu ul a:hover {
-    background: color-mix(in oklab, var(--ink) 8%, transparent);
+    color: var(--magenta);
   }
   .nav__cta {
-    padding: 0.7rem 1.25rem;
-    font-size: 0.95rem;
+    padding: 0.75rem 1.25rem;
   }
-
   .nav__toggle {
     display: none;
   }
@@ -102,11 +148,14 @@ const links = [
     .nav__menu {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
   }
 
   @media (max-width: 899.98px) {
+    .nav__name {
+      display: none;
+    }
     .nav__toggle {
       display: inline-flex;
       align-items: center;
@@ -116,10 +165,13 @@ const links = [
       padding: 0.7rem 1.1rem;
       border: 0;
       border-radius: 999px;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--cream);
+      color: var(--plum);
+      font-family: var(--font-mono);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
       cursor: pointer;
     }
     .nav__burger {
@@ -139,7 +191,6 @@ const links = [
     .nav__toggle[aria-expanded='true'] .nav__burger i:last-child {
       transform: translateY(-3.25px) rotate(-45deg);
     }
-
     .nav__menu {
       position: fixed;
       inset: 0;
@@ -148,8 +199,8 @@ const links = [
       justify-content: center;
       gap: 2.5rem;
       padding: 6rem var(--gutter) 3rem;
-      background: var(--ink);
-      color: var(--paper);
+      background: var(--grad);
+      color: var(--plum);
       clip-path: circle(0% at calc(100% - 3.5rem) 2.5rem);
       visibility: hidden;
       transition:
@@ -168,36 +219,54 @@ const links = [
       gap: 0;
     }
     .nav__menu ul a {
-      padding: 0.15rem 0;
+      padding: 0;
       font-family: var(--font-display);
-      font-size: clamp(2.75rem, 12vw, 4.5rem);
-      font-weight: 400;
-      line-height: 1.1;
+      font-stretch: 62%;
+      font-weight: 800;
+      font-size: clamp(4rem, 20vw, 7rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+    .nav__idx {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      color: var(--plum);
     }
     .nav__menu ul a:hover,
     .nav__menu ul a:focus-visible {
-      background: none;
-      color: var(--accent-on-ink);
-      font-style: italic;
+      color: var(--cream);
     }
     .nav__menu :focus-visible {
-      outline-color: var(--accent-on-ink);
+      outline-color: var(--plum);
     }
     .nav__cta {
       align-self: flex-start;
-      --_bg: var(--accent-on-ink);
-      --_fg: var(--ink);
-    }
-    .nav__toggle[aria-expanded='true'] {
-      background: var(--paper);
-      color: var(--ink);
+      --_bg: var(--plum);
+      --_fg: var(--cream);
     }
   }
 </style>
 
 <script>
+  const nav = document.querySelector<HTMLElement>('.nav');
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+  const onScroll = () => nav?.classList.toggle('is-scrolled', scrollY > 40);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Local time in Raipur (IST)
+  const clock = document.querySelector('[data-clock]');
+  const tick = () => {
+    if (clock)
+      clock.textContent =
+        new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(
+          new Date(),
+        ) + ' IST';
+  };
+  tick();
+  setInterval(tick, 30_000);
+
   if (toggle && menu) {
     const set = (open: boolean) => {
       toggle.setAttribute('aria-expanded', String(open));

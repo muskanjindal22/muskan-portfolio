@@ -1,267 +1,399 @@
 ---
 import { Image } from 'astro:assets';
-import { projects, isTodo } from '../data/site';
-import Todo from './Todo.astro';
+import { projects, projectFilters, moreSites, capabilities } from '../data/site';
+
+// Varied rhythm on the 12-col grid (not a row of identical cards).
+const spans = [7, 5, 5, 7, 4, 4, 4, 6, 6, 8, 4];
+const FRAME = 3 / 4; // frame height / width
+
+const host = (u: string) => u.replace(/^https?:\/\//, '').replace(/\/$/, '');
 ---
 
-<section class="work section" id="work" aria-labelledby="work-title">
+<section class="work section theme-dark-2" id="work" aria-labelledby="work-title">
   <div class="wrap">
     <div class="work__head">
-      <p class="eyebrow" data-reveal><span>(03)</span><span>Selected work</span></p>
-      <h2 class="display h2" id="work-title" data-reveal>
-        Selected <em>work</em>
-      </h2>
-      <p class="work__note" data-reveal>
-        A few projects from the 300+ I’ve handled.
-      </p>
+      <div>
+        <p class="label" data-reveal><b>(02)</b> / Selected work</p>
+        <h2 class="display h2" id="work-title" data-reveal>
+          Selected <span class="serif grad-text">work</span><sup class="work__count">({projects.length})</sup>
+        </h2>
+      </div>
+      <div class="work__filters" role="group" aria-label="Filter projects" data-filters data-reveal>
+        {
+          projectFilters.map((f, i) => (
+            <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
     </div>
+    <p class="sr-only" aria-live="polite" data-filter-status></p>
 
-    <ul class="work__grid">
+    <ul class="work__grid" data-grid>
       {
         projects.map((p, i) => {
-          const href = isTodo(p.url) ? undefined : p.url;
-          const Tag = href ? 'a' : 'div';
+          const r = p.image.height / p.image.width;
+          const shift = r > FRAME ? ((r - FRAME) / r) * 100 : 0;
+          const dur = Math.min(6, Math.max(1.2, r * 1.1));
           return (
-            <li class:list={['proj', `proj--${i + 1}`]} data-reveal style={`--d:${i % 2}`}>
-              <Tag class="proj__link" href={href} target={href ? '_blank' : undefined} rel={href ? 'noopener' : undefined}>
-                <div class:list={['proj__media', `tone--${p.tone}`]}>
-                  {p.image ? (
-                    <Image src={p.image} alt="" widths={[480, 800, 1200]} sizes="(min-width: 900px) 60vw, 100vw" loading="lazy" />
-                  ) : (
-                    <div class="poster" aria-hidden="true">
-                      <span class="poster__num display">{String(i + 1).padStart(2, '0')}</span>
-                      <span class="poster__browser">
-                        <i />
-                        <i />
-                        <i />
-                      </span>
-                      <span class="poster__blob" />
-                    </div>
-                  )}
-                  <span class="proj__chip" aria-hidden="true">
-                    View
-                  </span>
+            <li
+              class="proj"
+              data-kind={p.kind}
+              data-reveal
+              style={`--span:${spans[i % spans.length]}; --shift:-${shift.toFixed(2)}%; --dur:${dur.toFixed(2)}s; --d:${i % 2}`}
+            >
+              <a class="proj__link" href={p.url} target="_blank" rel="noopener">
+                <div class="proj__browser">
+                  <div class="proj__bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>{host(p.url)}</span>
+                  </div>
+                  <div class="proj__view">
+                    <Image
+                      src={p.image}
+                      alt={`Screenshot of the ${p.title} website`}
+                      widths={[480, 720, 900]}
+                      sizes="(min-width: 900px) 45vw, 100vw"
+                      loading="lazy"
+                      decoding="async"
+                      layout="none"
+                    />
+                  </div>
                 </div>
                 <div class="proj__meta">
-                  <h3 class="proj__title display">
-                    <Todo value={p.title} />
-                  </h3>
-                  <p class="proj__tags">
-                    <Todo value={p.category} /> · <Todo value={p.year} />
-                  </p>
-                  <p class="proj__summary">
-                    <Todo value={p.summary} />
-                  </p>
-                  {isTodo(p.url) && (
-                    <p class="proj__tags">
-                      <Todo value={p.url} />
-                    </p>
-                  )}
+                  <h3 class="proj__title display">{p.title}</h3>
+                  <span class="proj__cat">{p.category}</span>
+                  <span class="proj__go" aria-hidden="true">
+                    ↗
+                  </span>
                 </div>
-              </Tag>
+                <span class="sr-only">(opens live site in a new tab)</span>
+              </a>
             </li>
           );
         })
       }
     </ul>
+
+    <div class="work__caps">
+      <p class="label" data-reveal>Feature work</p>
+      <ol>
+        {
+          capabilities.map((c, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="cap__n display">0{i + 1}</span>
+              <h3>{c.name}</h3>
+              <p>{c.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <div class="work__more">
+      <p class="label" data-reveal>More websites ({moreSites.length})</p>
+      <ul data-reveal>
+        {
+          moreSites.map((s) => (
+            <li>
+              <a href={`https://${s}`} target="_blank" rel="noopener">
+                {s}
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
 </section>
 
 <style>
   .work__head {
     display: grid;
-    gap: 1.25rem;
-    margin-bottom: clamp(3rem, 7vw, 5.5rem);
+    gap: 1.5rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
   }
-  .work__note {
-    color: var(--ink-soft);
-    max-width: 28rem;
+  @media (min-width: 900px) {
+    .work__head {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+  }
+  .work__head h2 {
+    margin-top: 1rem;
+  }
+  .work__count {
+    font-family: var(--font-mono);
+    font-size: 0.15em;
+    font-weight: 500;
+    vertical-align: top;
+    margin-left: 0.4em;
+    color: var(--tangerine);
+  }
+  .work__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .chip {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--plum-3);
+    color: var(--cream);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+  .chip:hover {
+    background: color-mix(in oklab, var(--magenta) 30%, var(--plum-3));
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--grad);
+    color: var(--plum);
   }
 
   .work__grid {
     display: grid;
-    gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+    gap: clamp(2.5rem, 5vw, 4rem) clamp(1.25rem, 2.5vw, 2rem);
   }
   @media (min-width: 900px) {
     .work__grid {
       grid-template-columns: repeat(12, 1fr);
     }
-    .work__grid {
-      align-items: start;
+    .proj {
+      grid-column: span var(--span);
     }
-    .proj--1 {
-      grid-area: 1 / 1 / 2 / 9;
+    .work__grid.is-filtered .proj {
+      grid-column: span 6;
     }
-    .proj--2 {
-      grid-area: 1 / 9 / 3 / 13;
-      margin-top: 10rem;
-    }
-    .proj--3 {
-      grid-area: 2 / 2 / 3 / 7;
-    }
-    .proj--4 {
-      grid-area: 3 / 6 / 4 / 13;
-    }
-    .proj--2 .proj__media {
-      aspect-ratio: 3 / 4;
-    }
-    .proj--3 .proj__media {
-      aspect-ratio: 4 / 5;
-    }
+  }
+  .proj[hidden] {
+    display: none;
   }
 
   .proj__link {
     display: block;
-    color: inherit;
     text-decoration: none;
+    color: inherit;
   }
-  .proj__media {
-    position: relative;
+  .proj__link:focus-visible {
+    outline-offset: 6px;
+    border-radius: var(--radius);
+  }
+  .proj__browser {
     overflow: hidden;
-    aspect-ratio: 16 / 10;
-    border-radius: 1.25rem;
-    transition: border-radius 0.6s var(--ease-out);
+    border-radius: var(--radius);
+    background: var(--cream);
+    box-shadow: 0 0 0 1px var(--line);
+    transition:
+      transform 0.6s var(--ease-out),
+      box-shadow 0.6s var(--ease-out);
   }
-  .proj__media > :global(img),
-  .poster {
+  .proj__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 1rem;
+    background: var(--plum-3);
+  }
+  .proj__bar i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--magenta);
+  }
+  .proj__bar i:nth-child(2) {
+    background: #ff6f6f;
+  }
+  .proj__bar i:nth-child(3) {
+    background: var(--tangerine);
+  }
+  .proj__bar span {
+    flex: 1;
+    margin-left: 0.6rem;
+    overflow: hidden;
+    padding: 0.2rem 0.75rem;
+    border-radius: 999px;
+    background: var(--plum);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .proj__view {
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+  .proj__view :global(img) {
     width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 1s var(--ease-out);
+    height: auto;
+    transition: transform var(--dur) var(--ease-in-out);
   }
-
-  /* Generated poster (until real screenshots are added) */
-  .poster {
-    position: relative;
-    display: block;
+  /* Scroll the full-page screenshot through the frame on hover / focus. */
+  .proj__link:hover .proj__view :global(img),
+  .proj__link:focus-visible .proj__view :global(img) {
+    transform: translateY(var(--shift));
   }
-  .tone--magenta {
-    background: radial-gradient(120% 90% at 80% 10%, #ff4fa3 0%, var(--accent) 45%, #a3004f 100%);
-    color: #fff;
-  }
-  .tone--plum {
-    background: radial-gradient(100% 80% at 20% 90%, #6b1d45 0%, var(--ink) 70%);
-    color: var(--accent-on-ink);
-  }
-  .tone--peach {
-    background: linear-gradient(160deg, var(--paper-2) 0%, var(--paper-3) 60%, #d9a98a 100%);
-    color: var(--accent-deep);
-  }
-  .tone--cream {
-    background: linear-gradient(200deg, #fbf5ec 0%, var(--paper-2) 100%);
-    color: var(--ink);
-  }
-  .poster__num {
-    position: absolute;
-    left: 6%;
-    bottom: -0.12em;
-    font-size: clamp(7rem, 18vw, 16rem);
-    font-style: italic;
-    font-weight: 300;
-    line-height: 1;
-    letter-spacing: -0.05em;
-    opacity: 0.9;
-  }
-  .poster__browser {
-    position: absolute;
-    top: 14%;
-    right: 8%;
-    width: 52%;
-    aspect-ratio: 16 / 10;
-    border-radius: 0.6rem;
-    border: 1.5px solid currentColor;
-    opacity: 0.35;
-    transition: transform 1s var(--ease-out);
-  }
-  .poster__browser i {
-    position: absolute;
-    top: 6%;
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .poster__browser i:nth-child(1) {
-    left: 4%;
-  }
-  .poster__browser i:nth-child(2) {
-    left: calc(4% + 0.8rem);
-  }
-  .poster__browser i:nth-child(3) {
-    left: calc(4% + 1.6rem);
-  }
-  .poster__blob {
-    position: absolute;
-    width: 40%;
-    aspect-ratio: 1;
-    right: -8%;
-    bottom: -12%;
-    border-radius: 50%;
-    background: currentColor;
-    opacity: 0.12;
-    transition: transform 1.2s var(--ease-out);
-  }
-
-  .proj__chip {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 6.5rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: var(--paper);
-    color: var(--ink);
-    font-weight: 600;
-    font-size: 0.9rem;
-    transform: translate(-50%, -50%) scale(0);
-    transition: transform 0.6s var(--ease-out);
+  .proj__link:hover .proj__browser {
+    transform: translateY(-6px);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--magenta) 60%, transparent),
+      0 30px 60px -25px color-mix(in oklab, var(--magenta) 60%, transparent);
   }
 
   .proj__meta {
-    display: grid;
-    gap: 0.4rem;
-    margin-top: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
   }
   .proj__title {
-    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
-    font-weight: 400;
-    line-height: 1.15;
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.4rem);
+    line-height: 1;
+    text-wrap: balance;
   }
-  .proj__title .todo {
-    font-size: 0.6em;
-    vertical-align: middle;
+  .proj__cat {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
-  .proj__tags {
-    font-size: 0.8125rem;
-    color: var(--ink-soft);
+  .proj__go {
+    margin-left: auto;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--plum-3);
+    transition:
+      background 0.4s,
+      color 0.4s,
+      transform 0.5s var(--ease-out);
   }
-  .proj__summary {
-    color: var(--ink-soft);
-    max-width: 36rem;
+  .proj__link:hover .proj__go {
+    background: var(--grad);
+    color: var(--plum);
+    transform: rotate(45deg);
   }
 
-  @media (hover: hover) {
-    .proj:hover .proj__media {
-      border-radius: 3rem;
-    }
-    .proj:hover .poster,
-    .proj:hover .proj__media > :global(img) {
-      transform: scale(1.05);
-    }
-    .proj:hover .poster__browser {
-      transform: translate(-6%, 6%) rotate(-3deg);
-    }
-    .proj:hover .poster__blob {
-      transform: scale(1.6);
-    }
-    .proj:hover .proj__chip {
-      transform: translate(-50%, -50%) scale(1);
+  /* Capabilities */
+  .work__caps {
+    margin-top: clamp(5rem, 10vw, 8rem);
+  }
+  .work__caps ol {
+    display: grid;
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .work__caps ol {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
-  .proj__link:focus-visible {
-    outline-offset: 8px;
-    border-radius: 1.25rem;
+  @media (min-width: 1100px) {
+    .work__caps ol {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .work__caps li {
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.75rem 1.5rem 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cap__n {
+    font-size: 3rem;
+    color: transparent;
+    -webkit-text-stroke: 1.25px var(--magenta);
+  }
+  .work__caps h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+  .work__caps p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  /* More sites */
+  .work__more {
+    margin-top: clamp(4rem, 8vw, 6rem);
+  }
+  .work__more ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0;
+    margin-top: 1.25rem;
+    font-family: var(--font-display);
+    font-stretch: 70%;
+    font-weight: 700;
+    font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+    line-height: 1.15;
+    text-transform: uppercase;
+  }
+  .work__more li:not(:last-child)::after {
+    content: '/';
+    margin: 0 0.4em;
+    color: var(--magenta);
+    font-weight: 300;
+  }
+  .work__more a {
+    color: color-mix(in oklab, var(--cream) 55%, transparent);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .work__more a:hover,
+  .work__more a:focus-visible {
+    color: var(--cream);
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 </style>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-filters]');
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  const status = document.querySelector<HTMLElement>('[data-filter-status]');
+  if (wrap && grid) {
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-kind]'));
+    wrap.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+      if (!btn) return;
+      const key = btn.dataset.filter!;
+      wrap.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      let n = 0;
+      cards.forEach((c) => {
+        const show = key === 'all' || c.dataset.kind === key;
+        c.hidden = !show;
+        if (show) {
+          n++;
+          c.classList.add('is-in');
+        }
+      });
+      grid.classList.toggle('is-filtered', key !== 'all');
+      if (status) status.textContent = `Showing ${n} project${n === 1 ? '' : 's'}`;
+    });
+  }
+</script>
