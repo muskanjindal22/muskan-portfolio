@@ -8,11 +8,11 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-import avaso from '../assets/work/avaso.jpg';
 import fidos from '../assets/work/fidos-fancy.jpg';
 import mmc from '../assets/work/mixed-migration.jpg';
 import artzone from '../assets/work/artzone4kids.jpg';
 import bluetongue from '../assets/work/bluetongue.jpg';
+import gravity from '../assets/work/gravity.jpg';
 
 /** A placeholder value. Rendered visibly (dashed) by <Todo />-aware components. */
 export interface Todo {
@@ -130,14 +130,14 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    title: 'AVASO',
-    category: 'AI-built',
-    url: 'https://avasostaging.kinsta.cloud/',
-    blurb: 'A technology lifecycle partner working across 180+ countries, from sourcing and deployment to support and recovery.',
-    tags: ['AI-built', 'Corporate', 'Responsive'],
+    title: 'ArtZone4Kids',
+    category: 'Children’s art studio',
+    url: 'https://artzone4kids.com',
+    blurb: 'A children’s art studio with daily classes, Art-Play and Friday night art sessions, plus programs and bookings.',
+    tags: ['Education', 'Programs', 'Schedule'],
     tone: 'light',
-    tint: '#d7e6f2',
-    image: avaso,
+    tint: '#fde3cf',
+    image: artzone,
   },
   {
     title: 'Fido’s Fancy',
@@ -160,14 +160,14 @@ export const projects: Project[] = [
     image: mmc,
   },
   {
-    title: 'ArtZone4Kids',
-    category: 'Children’s art studio',
-    url: 'https://artzone4kids.com',
-    blurb: 'A children’s art studio with daily classes, Art-Play and Friday night art sessions, plus programs and bookings.',
-    tags: ['Education', 'Programs', 'Schedule'],
+    title: 'Gravity Trampoline Park',
+    category: 'Entertainment',
+    url: 'https://gravitykokomo.com/',
+    blurb: 'A trampoline park in Kokomo, Indiana, with park pictures, safety information, careers and contact details.',
+    tags: ['Entertainment', 'Local business', 'Bold visuals'],
     tone: 'light',
-    tint: '#fde3cf',
-    image: artzone,
+    tint: '#fde2c4',
+    image: gravity,
   },
   {
     title: 'Bluetongue Gallery',
