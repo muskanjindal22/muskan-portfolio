@@ -1,0 +1,296 @@
+---
+import Arrow from './Arrow.astro';
+import Todo from './Todo.astro';
+import Pixel from './Pixel.astro';
+import { contact, person, process, isTodo } from '../data/site';
+
+const email = isTodo(contact.email) ? undefined : contact.email;
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact__grid">
+    <div class="contact__card" data-reveal>
+      <h2 class="contact__title" id="contact-title">
+        Let’s build <span class="it">something lovely.</span>
+      </h2>
+
+      <div class="contact__bottom">
+        <div class="contact__actions">
+          {
+            email ? (
+              <a class="btn" href={`mailto:${email}`}>
+                Write to me <span class="btn__dot"><Arrow /></span>
+              </a>
+            ) : (
+              <p>
+                <span class="label">Email</span>
+                <br />
+                <Todo value={contact.email} />
+              </p>
+            )
+          }
+          {
+            email && (
+              <a class="contact__email" href={`mailto:${email}`}>
+                {email}
+              </a>
+            )
+          }
+        </div>
+
+        <ul class="contact__links" aria-label="Elsewhere">
+          {
+            contact.links.map((l) => (
+              <li>
+                {isTodo(l.href) ? (
+                  <span>
+                    {l.label}: <Todo value={l.href} />
+                  </span>
+                ) : (
+                  <a href={l.href} target="_blank" rel="noopener">
+                    {l.label} <Arrow size={12} />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="status">{person.availability}</p>
+      </div>
+    </div>
+
+    <div class="contact__panel" aria-hidden="true" data-reveal style="--d:1">
+      <div class="contact__pixel"><p class="contact__bubble">Psst… she replies fast.</p><Pixel size={92} wave /></div>
+      <div class="launch">
+        <div class="launch__bar"><i></i><i></i><i></i><span>~/your-next-site</span></div>
+        <div class="launch__body">
+          <p class="launch__cmd"><span class="launch__ps">$</span> ./launch.sh</p>
+          {
+            process.map((p, i) => (
+              <p class="launch__line" style={`--i:${i}`}>
+                <span class="launch__n">[{i + 1}/{process.length}]</span>
+                <span class="launch__step">{p.step}</span>
+                <span class="launch__dots"></span>
+                <span class="launch__ok">done</span>
+              </p>
+            ))
+          }
+          <div class="launch__progress" style={`--i:${process.length}`}><span></span></div>
+          <p class="launch__live" style={`--i:${process.length + 1}`}>
+            <span class="launch__ps">→</span> Your site is live. Next step: say hello.<span class="launch__caret"></span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-block: var(--section-y) 0.75rem;
+  }
+  .contact__grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 900px) {
+    .contact__grid {
+      grid-template-columns: 1.3fr 1fr;
+    }
+  }
+  .contact__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .contact__card .label {
+    color: var(--muted-dark);
+  }
+  .contact__title {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 1.4rem + 4vw, 5.25rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .contact__title span {
+    color: var(--orange);
+    letter-spacing: -0.02em;
+  }
+  .contact__email {
+    font-size: clamp(1.1rem, 0.9rem + 1vw, 1.6rem);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    word-break: break-all;
+  }
+  .contact__pixel {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    display: flex;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .contact__bubble {
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    border: 2px solid var(--ink);
+    border-radius: 1rem 1rem 0.2rem 1rem;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .contact__bottom {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.25rem 2.5rem;
+  }
+  .contact__actions a {
+    color: var(--paper);
+  }
+  .contact__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .contact__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .contact__links a:hover {
+    color: var(--orange);
+  }
+  .contact__panel {
+    position: relative;
+    min-height: 26rem;
+    padding-top: 7rem !important;
+    display: grid;
+    place-items: center;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(60% 55% at 55% 40%, rgba(255, 210, 160, 0.55), transparent 70%),
+      linear-gradient(160deg, var(--orange-2) 0%, var(--orange) 55%, #f4661c 100%);
+  }
+  .launch {
+    width: 100%;
+    max-width: 30rem;
+    border-radius: 0.9rem;
+    background: #14110f;
+    color: #f3ede6;
+    box-shadow: 0 30px 60px rgba(120, 40, 0, 0.35);
+    font: 0.8125rem/1.7 var(--font-mono);
+    font-variant-ligatures: none;
+  }
+  .launch__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .launch__bar i {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #ff6b5a;
+  }
+  .launch__bar i:nth-child(2) { background: #ffbf3c; }
+  .launch__bar i:nth-child(3) { background: #39c46d; }
+  .launch__bar span {
+    margin-left: 0.6rem;
+    font-size: 0.6875rem;
+    color: #9b918a;
+  }
+  .launch__body {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1rem 1.1rem 1.3rem;
+  }
+  .launch__ps { color: var(--orange-2); }
+  .launch__cmd { margin-bottom: 0.4rem; }
+  .launch__line {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+  .launch__n { color: #6f655e; }
+  .launch__step { white-space: nowrap; }
+  .launch__dots {
+    flex: 1;
+    border-bottom: 1px dotted #4a423d;
+    transform: translateY(-0.3em);
+  }
+  .launch__ok { color: #8fd6a8; }
+  .launch__progress {
+    height: 0.35rem;
+    margin-block: 0.8rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+  .launch__progress span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--orange), var(--orange-2));
+  }
+  .launch__live { color: #f3ede6; }
+  .launch__caret {
+    display: inline-block;
+    width: 0.5em;
+    height: 1.05em;
+    margin-left: 0.25rem;
+    background: var(--orange-2);
+    vertical-align: text-bottom;
+    animation: launch-blink 1s steps(1) infinite;
+  }
+  @keyframes launch-blink {
+    50% { opacity: 0; }
+  }
+
+  /* Lines print one after another once the panel scrolls into view. */
+  :global(.js) .contact__panel .launch__line,
+  :global(.js) .contact__panel .launch__live {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  :global(.js) .contact__panel .launch__progress span {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  :global(.js) .contact__panel.is-in .launch__line,
+  :global(.js) .contact__panel.is-in .launch__live {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.3s, transform 0.3s;
+    transition-delay: calc(0.4s + var(--i) * 0.45s);
+  }
+  :global(.js) .contact__panel.is-in .launch__progress span {
+    transform: none;
+    transition: transform calc(6 * 0.45s) linear 0.4s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .launch__caret { animation: none; }
+  }
+</style>

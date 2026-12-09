@@ -8,12 +8,16 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "portrait": "node scripts/process-portrait.mjs",
+    "shots": "astro build && node scripts/shots.cjs shots full"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
-    "@fontsource-variable/fraunces": "^5.3.1",
+    "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/inter-tight": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
     "astro": "^7.4.14"
   },
   "devDependencies": {

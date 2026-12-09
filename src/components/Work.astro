@@ -1,0 +1,351 @@
+---
+import { Image } from 'astro:assets';
+import Arrow from './Arrow.astro';
+import { projects } from '../data/site';
+
+const total = String(projects.length).padStart(2, '0');
+const host = (u: string) => new URL(u).hostname.replace(/^www\./, '');
+---
+
+<section class="work section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <p class="kicker" data-reveal>Selected work · {total} live sites</p>
+        <h2 class="h2" id="work-title" data-reveal>Sites I’ve <span class="it">built.</span></h2>
+      </div>
+      <p data-reveal style="--d:1">A few of the live websites I’ve worked on. Hover a screen to scroll through the page.</p>
+    </div>
+
+    <ol class="stack" data-stack>
+      {
+        projects.map((p, i) => (
+          <li class={`card card--${p.tone}`} style={`--i:${i}; --tint:${p.tint}`} data-card>
+            <article class="card__inner" aria-labelledby={`proj-${i}`}>
+              <div class="card__text">
+                <div class="card__top label">
+                  <span>
+                    {String(i + 1).padStart(2, '0')} / {total}
+                  </span>
+                  <span>{p.category}</span>
+                </div>
+
+                <div class="card__body">
+                  <h3 class="card__title" id={`proj-${i}`}>
+                    {p.title}
+                  </h3>
+                  <p class="card__blurb">{p.blurb}</p>
+                  <ul class="card__tags" aria-label="Tags">
+                    {p.tags.map((t) => (
+                      <li class="chip">{t}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="card__foot">
+                  <span class="label">Live site</span>
+                  <a class={`btn btn--sm ${p.tone === 'dark' ? 'btn--light' : 'btn--dark'}`} href={p.url} target="_blank" rel="noopener">
+                    Visit site <span class="sr-only">{p.title} (opens in a new tab)</span>
+                    <span class="btn__dot">
+                      <Arrow size={12} />
+                    </span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="card__media">
+                <div class="browser" data-scroll-shot>
+                  <div class="browser__bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span data-type><b>{host(p.url)}</b></span>
+                  </div>
+                  <div class="browser__view">
+                    <Image
+                      src={p.image}
+                      alt={`Screenshot of the ${p.title} website`}
+                      widths={[480, 900]}
+                      sizes="(min-width: 900px) 42vw, 88vw"
+                      class="browser__shot"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
+                  </div>
+                </div>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .work {
+    padding-top: clamp(1rem, 3vw, 2.5rem);
+  }
+  /* ── Stacking cards: each card sticks a little lower than the last, the next slides over it. ── */
+  .stack {
+    display: grid;
+    gap: clamp(1.5rem, 6vh, 4rem);
+    padding-bottom: 4vh;
+  }
+  .card {
+    --top: calc(var(--nav-h) + 0.75rem + var(--i) * 0.9rem);
+    position: sticky;
+    top: var(--top);
+    transform-origin: 50% 0;
+    transform: scale(calc(1 - var(--p, 0) * 0.05));
+    will-change: transform;
+  }
+  .card__inner {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 -12px 40px -24px rgba(0, 0, 0, 0.3);
+  }
+  /* Dim the card as the next one covers it. */
+  .card__inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(var(--p, 0) * 0.28);
+    pointer-events: none;
+  }
+  .card--paper .card__inner {
+    background: var(--paper-2);
+  }
+  .card--dark .card__inner {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 -12px 40px -24px rgba(0, 0, 0, 0.4);
+  }
+  .card--dark .label,
+  .card--dark .card__blurb {
+    color: var(--muted-dark);
+  }
+  .card--dark .chip {
+    border-color: var(--line-dark);
+  }
+  .card--dark .card__foot {
+    border-color: var(--line-dark);
+  }
+
+  @media (min-width: 900px) {
+    .card__inner {
+      grid-template-columns: 0.85fr 1.15fr;
+      height: clamp(30rem, calc(100svh - var(--nav-h) - 6rem), 40rem);
+    }
+  }
+
+  .card__text {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 2.6vw, 2.25rem);
+  }
+  .card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .card__body {
+    margin-block: auto;
+  }
+  .card__title {
+    font-size: clamp(2.25rem, 1.4rem + 3vw, 4.25rem);
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+  .card__blurb {
+    max-width: 38ch;
+    margin-top: 1.25rem;
+    color: var(--muted);
+  }
+  .card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+  }
+  .card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+
+  /* ── Media: a browser frame on a soft tint; the screenshot scrolls on hover ── */
+  .card__media {
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    background: var(--tint);
+    min-height: 0;
+  }
+  @media (min-width: 900px) {
+    .card__media {
+      margin: 0.6rem;
+      border-radius: calc(var(--radius) - 0.4rem);
+    }
+  }
+  .browser {
+    width: 100%;
+    max-width: 44rem;
+    height: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--white);
+    box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.45);
+    color: var(--ink);
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--line);
+    background: #f7f6f4;
+  }
+  .browser__bar i {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: #ddd8d2;
+  }
+  .browser__bar span {
+    flex: 1;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    background: var(--white);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .browser__bar b {
+    display: inline-block;
+    font-weight: 400;
+  }
+  .browser__view {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    .browser__view {
+      aspect-ratio: auto;
+    }
+  }
+  .browser__shot {
+    width: 100%;
+    height: auto;
+    transform: translateY(0);
+    transition: transform var(--dur, 4s) cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  .browser:hover .browser__shot {
+    transform: translateY(calc(-1 * var(--shift, 0px)));
+  }
+
+  /* Phones: screenshot first, tighter text, so each card fits the screen while stacking. */
+  @media (max-width: 899.98px) {
+    .card__media {
+      order: -1;
+      padding: 1rem 1rem 0;
+    }
+    .card__text {
+      gap: 1rem;
+      padding: 1.25rem;
+    }
+    .card__blurb {
+      margin-top: 0.75rem;
+      font-size: 0.9375rem;
+    }
+    .card__tags {
+      margin-top: 0.75rem;
+    }
+    .card__foot {
+      padding-top: 1rem;
+    }
+  }
+
+  /* Short screens: no sticking, so nothing gets trapped behind a card. */
+  @media (max-height: 640px) {
+    .card {
+      position: relative;
+      top: auto;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transform: none;
+    }
+    .card__inner::after {
+      opacity: 0;
+    }
+    .browser:hover .browser__shot {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  // 1) Stack depth: as card i+1 slides over card i, card i shrinks a little and dims.
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-card]'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    if (reduce.matches) return;
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (!next) return;
+      const a = card.getBoundingClientRect();
+      const b = next.getBoundingClientRect();
+      // Progress 0 → 1 while the next card travels from the bottom of this card up to its top.
+      const p = Math.min(1, Math.max(0, (a.bottom - b.top) / a.height));
+      card.style.setProperty('--p', p.toFixed(3));
+    });
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  update();
+
+  // 2) Hover-scroll each screenshot by exactly its overflow, at a steady speed.
+  document.querySelectorAll<HTMLElement>('[data-scroll-shot]').forEach((frame) => {
+    const view = frame.querySelector<HTMLElement>('.browser__view');
+    const img = frame.querySelector<HTMLImageElement>('img');
+    if (!view || !img) return;
+    const measure = () => {
+      const shift = Math.max(0, img.offsetHeight - view.clientHeight);
+      frame.style.setProperty('--shift', `${shift}px`);
+      frame.style.setProperty('--dur', `${Math.max(1.5, shift / 260).toFixed(2)}s`);
+    };
+    frame.addEventListener('pointerenter', measure);
+    frame.addEventListener('focusin', measure);
+  });
+</script>

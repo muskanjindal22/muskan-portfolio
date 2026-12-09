@@ -1,0 +1,383 @@
+---
+/**
+ * An original, decorative "site being built" scene for the hero: a browser
+ * window where a cursor drags blocks in from a block inserter, then hits
+ * Publish. Runs only while visible; shows the finished page with reduced motion.
+ */
+const tools = [
+  { label: 'Header', icon: '☰' },
+  { label: 'Hero', icon: '◧' },
+  { label: 'Grid', icon: '▦' },
+  { label: 'CTA', icon: '★' },
+  { label: 'Footer', icon: '▁' },
+];
+---
+
+<div class="sb" data-build aria-hidden="true">
+  <div class="sb__win">
+    <div class="sb__bar">
+      <span class="sb__dots"><i></i><i></i><i></i></span>
+      <span class="sb__url"><span class="sb__lock">●</span><span data-url>your-next-site.com</span><span class="sb__caret"></span></span>
+      <span class="sb__publish" data-publish>Publish</span>
+    </div>
+
+    <div class="sb__body">
+      <ul class="sb__side">
+        {tools.map((t) => <li data-tool><span>{t.icon}</span>{t.label}</li>)}
+      </ul>
+
+      <div class="sb__page">
+        <div class="blk blk--nav" data-blk>
+          <span class="logo"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="pill"></span>
+        </div>
+        <div class="blk blk--hero" data-blk>
+          <div class="txt"><span class="h"></span><span class="h short"></span><span class="p"></span><span class="pill"></span></div>
+          <svg class="pic" viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+            <rect width="120" height="80" fill="#cfe6ff"></rect>
+            <circle cx="88" cy="24" r="11" fill="#ffd23f"></circle>
+            <path d="M0 80 L34 38 L58 64 L76 46 L120 80 Z" fill="#5b3df5"></path>
+            <path d="M0 80 L22 58 L44 80 Z" fill="#ff7a2f"></path>
+          </svg>
+        </div>
+        <div class="blk blk--grid" data-blk>
+          <span class="card c1"><i></i><b></b><b class="s"></b></span>
+          <span class="card c2"><i></i><b></b><b class="s"></b></span>
+          <span class="card c3"><i></i><b></b><b class="s"></b></span>
+        </div>
+        <div class="blk blk--cta" data-blk><span class="h"></span><span class="pill"></span></div>
+        <div class="blk blk--foot" data-blk><span class="ln"></span><span class="ln"></span><span class="ln"></span></div>
+      </div>
+    </div>
+
+    <p class="sb__toast" data-toast><span>✓</span> Site published</p>
+  </div>
+
+  <svg class="sb__cursor" data-cursor viewBox="0 0 24 24" width="24" height="24">
+    <path d="M4 2 L4 19 L8.5 14.8 L11.6 21.6 L14.4 20.4 L11.3 13.7 L17.5 13.4 Z" fill="#161412" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"></path>
+  </svg>
+</div>
+
+<style>
+  .sb {
+    position: absolute;
+    inset: 13% 3% 15% 7%;
+    z-index: 1;
+    transform: rotate(-2deg) translate(calc(var(--mx, 0) * 6px), calc(var(--my, 0) * 6px));
+    transition: transform 0.6s var(--ease-out);
+  }
+  .sb__win {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    border: 2px solid var(--ink);
+    border-radius: 1.1rem;
+    background: var(--white);
+    box-shadow: 8px 8px 0 var(--ink), 0 30px 60px rgba(60, 30, 10, 0.2);
+  }
+
+  /* Browser bar */
+  .sb__bar {
+    display: flex;
+    align-items: center;
+    gap: 2cqi;
+    padding: 1.6cqi 2cqi;
+    border-bottom: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .sb__dots { display: flex; gap: 0.9cqi; }
+  .sb__dots i { width: 1.8cqi; aspect-ratio: 1; border-radius: 50%; background: #ff5f57; }
+  .sb__dots i:nth-child(2) { background: #febc2e; }
+  .sb__dots i:nth-child(3) { background: #28c840; }
+  .sb__url {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 1cqi;
+    min-width: 0;
+    padding: 0.8cqi 1.8cqi;
+    border-radius: 999px;
+    background: var(--white);
+    font: 500 2.1cqi var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sb__lock { color: var(--green); font-size: 1.4cqi; }
+  .sb__caret {
+    width: 0.5cqi;
+    height: 2.4cqi;
+    background: var(--violet);
+    animation: sb-blink 1s steps(1) infinite;
+  }
+  @keyframes sb-blink { 50% { opacity: 0; } }
+  .sb__publish {
+    padding: 0.8cqi 2cqi;
+    border-radius: 999px;
+    background: var(--violet);
+    color: var(--white);
+    font: 700 2cqi var(--font-sans);
+    transition: transform 0.2s, background-color 0.3s;
+  }
+  .sb__publish.is-press { transform: scale(0.9); }
+  .sb__publish.is-done { background: var(--green); }
+
+  /* Body */
+  .sb__body { flex: 1; display: flex; min-height: 0; }
+  .sb__side {
+    display: grid;
+    align-content: start;
+    gap: 1cqi;
+    width: 15cqi;
+    padding: 1.6cqi 1.2cqi;
+    border-right: 2px dashed var(--line);
+    background: #faf8f5;
+  }
+  .sb__side li {
+    display: flex;
+    align-items: center;
+    gap: 0.8cqi;
+    padding: 0.8cqi 1cqi;
+    border: 1.5px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--white);
+    font: 600 1.7cqi var(--font-sans);
+    transition: transform 0.25s var(--ease-out), border-color 0.25s, background-color 0.25s;
+  }
+  .sb__side li span { color: var(--violet); font-size: 2cqi; }
+  .sb__side li.is-pick {
+    border-color: var(--violet);
+    background: var(--lilac);
+    transform: scale(1.06);
+  }
+
+  .sb__page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqi;
+    padding: 1.8cqi;
+    min-width: 0;
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 2.2cqi 2.2cqi;
+  }
+
+  .blk {
+    position: relative;
+    border-radius: 0.6rem;
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+    transition: opacity 0.35s, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .blk.is-on { opacity: 1; transform: none; }
+  .blk.is-on::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border: 2px solid var(--violet);
+    border-radius: 0.75rem;
+    animation: sb-outline 0.9s forwards;
+  }
+  @keyframes sb-outline { to { opacity: 0; } }
+
+  .ln, .h, .p, .pill, .logo, b { display: block; border-radius: 999px; }
+
+  .blk--nav {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqi;
+    padding: 1.2cqi 1.6cqi;
+    background: var(--white);
+    border: 1.5px solid var(--line);
+  }
+  .blk--nav .logo { width: 3cqi; height: 3cqi; background: var(--orange); }
+  .blk--nav .ln { width: 6cqi; height: 1.2cqi; background: #ddd8d1; }
+  .blk--nav .ln:first-of-type { margin-left: auto; }
+  .blk--nav .pill { width: 8cqi; height: 3cqi; background: var(--ink); }
+
+  .blk--hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 2cqi;
+    align-items: center;
+    padding: 2.2cqi;
+    background: var(--butter);
+  }
+  .txt { display: grid; gap: 1.2cqi; }
+  .blk--hero .h { height: 2.6cqi; background: var(--ink); }
+  .blk--hero .h.short { width: 70%; }
+  .blk--hero .p { width: 85%; height: 1.2cqi; background: rgba(22, 20, 18, 0.25); }
+  .blk--hero .pill { width: 12cqi; height: 3.4cqi; background: var(--orange); }
+  .pic { width: 100%; aspect-ratio: 3 / 2; border-radius: 0.5rem; }
+
+  .blk--grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqi; }
+  .card {
+    display: grid;
+    gap: 0.9cqi;
+    padding: 1.2cqi;
+    border-radius: 0.5rem;
+  }
+  .card i { display: block; height: 6cqi; border-radius: 0.35rem; background: rgba(255, 255, 255, 0.7); }
+  .card b { height: 1.2cqi; background: rgba(22, 20, 18, 0.55); }
+  .card b.s { width: 60%; background: rgba(22, 20, 18, 0.2); }
+  .c1 { background: var(--lilac); }
+  .c2 { background: var(--mint); }
+  .c3 { background: var(--peach); }
+
+  .blk--cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.8cqi 2cqi;
+    background: var(--violet);
+  }
+  .blk--cta .h { width: 45%; height: 2.2cqi; background: var(--white); }
+  .blk--cta .pill { width: 11cqi; height: 3.2cqi; background: var(--sun); }
+
+  .blk--foot {
+    display: flex;
+    gap: 2cqi;
+    margin-top: auto;
+    padding: 1.6cqi 2cqi;
+    background: var(--ink);
+  }
+  .blk--foot .ln { width: 8cqi; height: 1.1cqi; background: rgba(255, 255, 255, 0.35); }
+
+  .sb__toast {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 1.4cqi;
+    padding: 1.6cqi 3cqi;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: var(--mint);
+    box-shadow: 4px 4px 0 var(--ink);
+    font: 700 3cqi var(--font-sans);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -30%) scale(0.7);
+    transition: opacity 0.3s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+  }
+  .sb__toast span {
+    display: grid;
+    place-items: center;
+    width: 4cqi;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--white);
+    font-size: 2.4cqi;
+  }
+  .sb__toast.is-on { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .sb__cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 5;
+    width: 4.2cqi;
+    height: auto;
+    opacity: 0;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+    transition: transform 0.65s cubic-bezier(0.65, 0, 0.35, 1), opacity 0.3s;
+  }
+  .sb__cursor.is-on { opacity: 1; }
+  .sb__cursor.is-click path { transform: scale(0.85); transform-origin: 20% 10%; }
+
+  /* Without the script (or with reduced motion) show the finished page. */
+  .sb:not(.is-live) .blk { opacity: 1; transform: none; }
+  .sb:not(.is-live) .blk::after { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb__caret { animation: none; }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-build]');
+  if (root && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const blocks = [...root.querySelectorAll<HTMLElement>('[data-blk]')];
+    const tools = [...root.querySelectorAll<HTMLElement>('[data-tool]')];
+    const url = root.querySelector<HTMLElement>('[data-url]')!;
+    const publish = root.querySelector<HTMLElement>('[data-publish]')!;
+    const toast = root.querySelector<HTMLElement>('[data-toast]')!;
+    const cursor = root.querySelector<SVGElement>('[data-cursor]')!;
+    const site = url.textContent ?? '';
+
+    let visible = false;
+    let running = false;
+    const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const waitVisible = async () => { while (!visible) await sleep(300); };
+
+    const moveTo = (el: Element, fx = 0.5, fy = 0.5) => {
+      const a = root.getBoundingClientRect();
+      const b = el.getBoundingClientRect();
+      // Undo the root's slight rotation by working in its own (unrotated) box.
+      const x = (b.left - a.left + b.width * fx) / (a.width / root.offsetWidth);
+      const y = (b.top - a.top + b.height * fy) / (a.height / root.offsetHeight);
+      cursor.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    const click = async () => {
+      cursor.classList.add('is-click');
+      await sleep(160);
+      cursor.classList.remove('is-click');
+    };
+
+    const reset = () => {
+      blocks.forEach((b) => b.classList.remove('is-on'));
+      tools.forEach((t) => t.classList.remove('is-pick'));
+      publish.classList.remove('is-done');
+      publish.textContent = 'Publish';
+      toast.classList.remove('is-on');
+      url.textContent = '';
+    };
+
+    const loop = async () => {
+      running = true;
+      root.classList.add('is-live');
+      while (true) {
+        await waitVisible();
+        reset();
+        cursor.classList.add('is-on');
+        for (const ch of site) {
+          url.textContent += ch;
+          await sleep(45);
+        }
+        for (let i = 0; i < blocks.length; i++) {
+          await waitVisible();
+          moveTo(tools[i]);
+          await sleep(650);
+          tools[i].classList.add('is-pick');
+          await click();
+          moveTo(blocks[i], 0.6, 0.5);
+          await sleep(600);
+          blocks[i].classList.add('is-on');
+          tools[i].classList.remove('is-pick');
+          await sleep(250);
+        }
+        moveTo(publish);
+        await sleep(750);
+        publish.classList.add('is-press');
+        await click();
+        publish.classList.remove('is-press');
+        publish.classList.add('is-done');
+        publish.textContent = 'Live ✓';
+        toast.classList.add('is-on');
+        cursor.classList.remove('is-on');
+        await sleep(3200);
+      }
+    };
+
+    let inView = false;
+    const update = () => {
+      visible = inView && !document.hidden;
+      if (visible && !running) loop();
+    };
+    new IntersectionObserver(([e]) => { inView = e.isIntersecting; update(); }).observe(root);
+    document.addEventListener('visibilitychange', update);
+  }
+</script>

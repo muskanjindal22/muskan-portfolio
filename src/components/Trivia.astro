@@ -1,0 +1,255 @@
+---
+/* WordPress true-or-false. Every statement and explanation is a checkable fact. */
+const items = [
+  {
+    q: 'WooCommerce is a separate platform from WordPress.',
+    a: false,
+    why: 'WooCommerce is a free plugin that turns a WordPress site into an online store.',
+  },
+  {
+    q: 'You need to write code to edit a page built with Elementor.',
+    a: false,
+    why: 'Elementor is a visual, drag-and-drop page builder. Clients can change text and images themselves.',
+  },
+  {
+    q: 'Gutenberg is the name of the block editor in WordPress.',
+    a: true,
+    why: 'The block editor arrived in WordPress 5.0 in 2018, and the project behind it is called Gutenberg.',
+  },
+  {
+    q: 'WordPress was first released in 2003.',
+    a: true,
+    why: 'WordPress launched in May 2003, as a fork of a blogging tool called b2/cafelog.',
+  },
+  {
+    q: 'A custom post type can only be added with paid plugins.',
+    a: false,
+    why: 'register_post_type() is built into WordPress, and free tools like Pods add them without code.',
+  },
+  {
+    q: 'A responsive site adapts its layout to phones, tablets and desktops.',
+    a: true,
+    why: 'Responsive design changes the layout with the screen size, so one site works everywhere.',
+  },
+];
+---
+
+<section class="trivia section" id="trivia" aria-labelledby="trivia-title">
+  <div class="wrap">
+    <div class="trivia__card" data-trivia data-items={JSON.stringify(items)}>
+      <div class="trivia__head">
+        <div>
+          <p class="kicker">WordPress trivia</p>
+          <h2 class="h2" id="trivia-title">True or <span class="it">false?</span></h2>
+        </div>
+        <p class="trivia__score">Score <b class="it" data-score>0</b><span>/{items.length}</span></p>
+      </div>
+
+      <div class="trivia__panel">
+        <div class="trivia__dots" aria-hidden="true">
+          {items.map((_, i) => <span class:list={{ 'is-on': i === 0 }}></span>)}
+        </div>
+        <p class="label" data-qcount>Question 1 of {items.length}</p>
+        <p class="trivia__q" data-q>{items[0].q}</p>
+        <div class="trivia__btns" data-btns>
+          <button type="button" class="trivia__btn trivia__btn--true" data-answer="true">True</button>
+          <button type="button" class="trivia__btn trivia__btn--false" data-answer="false">False</button>
+        </div>
+        <div class="trivia__feedback" data-feedback aria-live="polite"></div>
+        <button type="button" class="btn btn--dark btn--sm trivia__next" data-next hidden>Next question <span class="btn__dot" aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .trivia__card {
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: calc(var(--radius) * 1.4);
+    background: var(--sun);
+  }
+  .trivia__card .kicker {
+    color: var(--ink);
+  }
+  .trivia__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 1rem;
+  }
+  .trivia__score {
+    padding: 0.6rem 1.1rem;
+    border-radius: 1rem;
+    background: var(--white);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .trivia__score b {
+    margin-left: 0.4rem;
+    font-size: 2rem;
+    color: var(--violet-ink);
+    text-transform: none;
+  }
+  .trivia__score span {
+    color: var(--muted);
+  }
+  .trivia__panel {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--white);
+    text-align: center;
+  }
+  .trivia__dots {
+    display: flex;
+    gap: 0.35rem;
+  }
+  .trivia__dots span {
+    width: 1.6rem;
+    height: 0.3rem;
+    border-radius: 999px;
+    background: var(--paper-2);
+  }
+  .trivia__dots span.is-on {
+    background: var(--ink);
+  }
+  .trivia__q {
+    max-width: 30ch;
+    font-size: clamp(1.4rem, 1rem + 1.6vw, 2.25rem);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .trivia__btns {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+  .trivia__btn {
+    min-width: 7.5rem;
+    padding: 0.85rem 1.5rem;
+    border: 0;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+  }
+  .trivia__btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(22, 20, 18, 0.15);
+  }
+  .trivia__btn--true { background: #b8ec7c; }
+  .trivia__btn--false { background: #ffaa96; }
+  .trivia__btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+  }
+  .trivia__btn.is-pick {
+    opacity: 1;
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .trivia__feedback {
+    max-width: 38rem;
+    color: var(--muted);
+  }
+  :global(.trivia__feedback b) {
+    display: block;
+    font-size: 1.125rem;
+    color: var(--ink);
+  }
+  :global(.trivia__feedback.is-right b) { color: #15803d; }
+  :global(.trivia__feedback.is-wrong b) { color: #c2410c; }
+  .trivia__feedback.is-right {
+    animation: tada 0.6s var(--ease-out);
+  }
+  @keyframes tada {
+    30% { transform: scale(1.06) rotate(-1deg); }
+    60% { transform: scale(0.98) rotate(1deg); }
+  }
+  .trivia__next .btn__dot {
+    font-size: 1rem;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-trivia]');
+  if (root) {
+    const items: { q: string; a: boolean; why: string }[] = JSON.parse(root.dataset.items!);
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const q = $('[data-q]');
+    const count = $('[data-qcount]');
+    const fb = $('[data-feedback]');
+    const next = $<HTMLButtonElement>('[data-next]');
+    const scoreEl = $('[data-score]');
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-answer]'));
+    const dots = root.querySelectorAll('.trivia__dots span');
+    let i = 0;
+    let score = 0;
+
+    const render = () => {
+      q.textContent = items[i].q;
+      count.textContent = `Question ${i + 1} of ${items.length}`;
+      dots.forEach((d, j) => d.classList.toggle('is-on', j <= i));
+      fb.className = 'trivia__feedback';
+      fb.textContent = '';
+      btns.forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('is-pick');
+        b.hidden = false;
+      });
+      next.hidden = true;
+    };
+
+    btns.forEach((b) =>
+      b.addEventListener('click', () => {
+        const right = String(items[i].a) === b.dataset.answer;
+        if (right) score++;
+        scoreEl.textContent = String(score);
+        btns.forEach((x) => (x.disabled = true));
+        b.classList.add('is-pick');
+        fb.className = `trivia__feedback ${right ? 'is-right' : 'is-wrong'}`;
+        fb.innerHTML = '';
+        const head = document.createElement('b');
+        head.textContent = right ? 'Correct!' : `Not quite: it’s ${items[i].a ? 'true' : 'false'}.`;
+        fb.append(head, items[i].why);
+        next.hidden = false;
+        next.firstChild!.textContent = i === items.length - 1 ? 'See my score ' : 'Next question ';
+        next.focus();
+      }),
+    );
+
+    next.addEventListener('click', () => {
+      if (i >= items.length) {
+        i = 0;
+        score = 0;
+        scoreEl.textContent = '0';
+        render();
+        btns[0].focus();
+        return;
+      }
+      if (i < items.length - 1) {
+        i++;
+        render();
+        btns[0].focus();
+      } else {
+        q.textContent =
+          score === items.length ? 'Perfect score! You know your WordPress.' : `You scored ${score} out of ${items.length}.`;
+        count.textContent = 'Finished';
+        btns.forEach((x) => (x.hidden = true));
+        fb.className = 'trivia__feedback';
+        fb.textContent = 'Want a site built by someone who knows it inside out? Let’s talk.';
+        next.firstChild!.textContent = 'Play again ';
+        i = items.length;
+      }
+    });
+  }
+</script>

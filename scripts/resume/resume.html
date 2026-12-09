@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Muskan Jindal — Résumé</title>
+<style>
+  @font-face { font-family: 'Inter Tight'; src: url(inter-tight-latin-wght-normal.woff2) format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Instrument Serif'; src: url(instrument-serif-latin-400-italic.woff2) format('woff2'); font-style: italic; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #17141f; --muted: #5e5853; --violet: #5b3df5; --violet-ink: #4327d6; --orange: #ff7a2f;
+    --lilac: #ddd5ff; --butter: #ffefb0; --mint: #bff0d6; --paper: #f6f3ee;
+  }
+  body { font-family: 'Inter Tight', sans-serif; color: var(--ink); font-size: 8.8pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 66mm 1fr; overflow: hidden; }
+  .it { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+
+  /* Sidebar */
+  aside { background: var(--violet); color: #fff; padding: 12mm 8mm 10mm 10mm; display: flex; flex-direction: column; gap: 6mm; position: relative; }
+  .photo { width: 30mm; height: 30mm; border-radius: 50%; border: 3px solid #fff; box-shadow: 5px 5px 0 var(--orange); background: var(--orange); color: #161412; display: grid; place-items: center; font-weight: 800; font-size: 34pt; letter-spacing: -.06em; }
+  aside h3 { font-size: 7.6pt; letter-spacing: .14em; text-transform: uppercase; color: #e2dcff; margin-bottom: 2mm; font-weight: 700; }
+  aside ul { list-style: none; display: grid; gap: 1.4mm; }
+  aside a { color: #fff; text-decoration: none; }
+  .contact li { font-size: 8.4pt; word-break: break-all; }
+  .contact b { display: block; font-size: 6.8pt; letter-spacing: .1em; text-transform: uppercase; color: #cfc6ff; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 1.2mm; }
+  .chips span { background: rgba(255,255,255,.14); border-radius: 99px; padding: .5mm 2.2mm; font-size: 7.6pt; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; }
+  .stats div { background: #fff; color: var(--ink); border-radius: 3mm; padding: 2.2mm 2.6mm; }
+  .stats strong { display: block; font-size: 15pt; letter-spacing: -.03em; line-height: 1.05; }
+  .stats strong i { font-family: 'Instrument Serif', serif; color: var(--violet-ink); font-weight: 400; }
+  .stats span { font-size: 7pt; color: var(--muted); }
+  .lang li { display: flex; justify-content: space-between; font-size: 8.4pt; }
+  .lang em { font-style: normal; color: #cfc6ff; font-size: 7.6pt; }
+
+  /* Main */
+  main { padding: 11mm 11mm 8mm 10mm; display: flex; flex-direction: column; gap: 3.6mm; }
+  header h1 { font-size: 27pt; line-height: .95; letter-spacing: -.045em; font-weight: 700; }
+  header h1 .it { color: var(--violet-ink); letter-spacing: -.01em; }
+  .roles { margin-top: 2mm; font-size: 7.4pt; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .roles span { color: var(--orange); }
+  .summary { margin-top: 2.5mm; font-size: 9.2pt; color: #3a3530; }
+  h2 { font-size: 12pt; letter-spacing: -.02em; font-weight: 700; display: flex; align-items: center; gap: 2.5mm; margin-bottom: 2mm; }
+  h2::after { content: ''; flex: 1; height: 1.5px; background: #e6e1da; }
+  h2 .it { color: var(--violet-ink); font-size: 14pt; }
+  .job { position: relative; padding-left: 5mm; margin-bottom: 2.2mm; }
+  .job::before { content: ''; position: absolute; left: 0; top: 1.4mm; width: 2.2mm; height: 2.2mm; border-radius: 50%; background: var(--orange); }
+  .job.sub::before { background: var(--violet); }
+  .job-top { display: flex; justify-content: space-between; gap: 3mm; align-items: baseline; }
+  .job h4 { font-size: 10pt; font-weight: 700; }
+  .job .org { color: var(--muted); font-weight: 500; }
+  .when { font-size: 7.8pt; font-weight: 600; color: var(--violet-ink); background: var(--lilac); border-radius: 99px; padding: .3mm 2.2mm; white-space: nowrap; }
+  .job ul { margin-top: 1mm; padding-left: 3.5mm; display: grid; gap: .6mm; }
+  .job li::marker { color: var(--orange); }
+  .roles-line { display: grid; gap: .8mm; margin-top: 1mm; }
+  .roles-line div { display: flex; justify-content: space-between; font-size: 9pt; }
+  .roles-line b { font-weight: 600; }
+  .roles-line span { color: var(--muted); font-size: 8.2pt; }
+  .work { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.6mm 4mm; }
+  .work div { font-size: 8.6pt; }
+  .work b { display: block; font-size: 9pt; }
+  .work a { color: var(--violet-ink); text-decoration: none; font-size: 8pt; }
+  .skills { display: grid; gap: 1mm; }
+  .skills div { display: grid; grid-template-columns: 27mm 1fr; font-size: 8.6pt; }
+  .skills b { font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .small { font-size: 8.6pt; display: grid; gap: 1.3mm; }
+  .small b { font-weight: 700; }
+  .small span { color: var(--muted); }
+  footer { margin-top: auto; font-size: 7.6pt; color: var(--muted); }
+  footer a { color: var(--violet-ink); text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside>
+    <div class="photo" aria-hidden="true">MJ</div>
+
+    <section>
+      <h3>Contact</h3>
+      <ul class="contact">
+        <li><b>Email</b><a href="mailto:muskanjindal3330@gmail.com">muskanjindal3330@gmail.com</a></li>
+        <li><b>LinkedIn</b><a href="https://www.linkedin.com/in/muskan-jindal-649743138/">in/muskan-jindal-649743138</a></li>
+        <li><b>GitHub</b><a href="https://github.com/muskanjindal22">github.com/muskanjindal22</a></li>
+        <li><b>Portfolio</b><a href="https://muskan-portfolio.space.fast/">muskan-portfolio.space.fast</a></li>
+        <li><b>Location</b>Raipur, India</li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>At a glance</h3>
+      <div class="stats">
+        <div><strong>6<i>+</i></strong><span>years</span></div>
+        <div><strong>300<i>+</i></strong><span>projects handled</span></div>
+        <div><strong>50<i>+</i></strong><span>happy clients</span></div>
+        <div><strong>20<i>+</i></strong><span>tickets resolved</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h3>Page builders</h3>
+      <div class="chips"><span>Elementor</span><span>WPBakery</span><span>Divi</span><span>Avada</span><span>Greenshift</span><span>Webflow</span><span>BoldGrid</span></div>
+    </section>
+
+    <section>
+      <h3>Client success</h3>
+      <div class="chips"><span>Requirement analysis</span><span>Client calls</span><span>Task coordination</span><span>Progress reporting</span><span>Documentation &amp; handoff</span></div>
+    </section>
+
+    <section>
+      <h3>Languages</h3>
+      <ul class="lang">
+        <li>English <em>Full professional</em></li>
+        <li>Hindi <em>Native</em></li>
+        <li>Marwadi <em>Elementary</em></li>
+      </ul>
+    </section>
+
+    <section>
+      <h3>Interests</h3>
+      <div class="chips"><span>Travelling</span><span>Music</span><span>Movies</span><span>Diary writing</span><span>Volunteer work</span></div>
+    </section>
+  </aside>
+
+  <main>
+    <header>
+      <h1>Muskan <span class="it">Jindal</span></h1>
+      <p class="roles">WordPress Developer <span>/</span> Customer Success Manager <span>/</span> AI-Powered Web Creator</p>
+      <p class="summary">I build and deliver WordPress websites faster, with AI tools working alongside hands-on development, and I look after clients from the first call to long after launch. Six years at Seahawk Media, from Web Developer to Senior Web Developer to Customer Success Manager.</p>
+    </header>
+
+    <section>
+      <h2>Experience</h2>
+      <div class="job">
+        <div class="job-top"><h4>Seahawk Media Pvt. Ltd. <span class="org">· India</span></h4><span class="when">Apr 2021 – Present</span></div>
+        <div class="roles-line">
+          <div><b>Customer Success Manager + Developer</b><span>2026 – Present</span></div>
+          <div><b>Senior Web Developer</b><span>2025 – 2026</span></div>
+          <div><b>Web Developer</b><span>2021 – 2024</span></div>
+        </div>
+        <ul>
+          <li>Built responsive WordPress websites from Figma and PSD designs and client requirements: corporate, multilingual, e-commerce, directory, job portal, forum, healthcare and legal sites.</li>
+          <li>WooCommerce add-to-cart, subscription and time-slot features; Ultimate Member templates, an Elementor directory, OTP verification with SMS Alert and a Pods-based custom post type.</li>
+          <li>As Customer Success Manager: requirement analysis, client calls, task coordination, progress reporting, documentation and handoff.</li>
+          <li>Bring AI-assisted tools into the workflow to deliver faster, with every page reviewed by hand.</li>
+        </ul>
+      </div>
+      <div class="job sub">
+        <div class="job-top"><h4>WordPress Developer <span class="org">· Project Lakshya (NGO), Mumbai</span></h4><span class="when">Mar 2021 – Present</span></div>
+        <ul><li>Built a website for an NGO using WordPress, HTML and CSS.</li></ul>
+      </div>
+      <div class="job sub">
+        <div class="job-top"><h4>Frontend Developer Intern <span class="org">· Widhya</span></h4><span class="when">Aug – Oct 2020</span></div>
+        <ul><li>Built a personal portfolio website.</li></ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Selected <span class="it">work</span></h2>
+      <div class="work">
+        <div><b>ArtZone4Kids</b><a href="https://artzone4kids.com/">artzone4kids.com</a></div>
+        <div><b>Fido’s Fancy</b><a href="https://fidosfancy.com/">fidosfancy.com</a></div>
+        <div><b>Mixed Migration Centre</b><a href="https://mixedmigration.org/">mixedmigration.org</a></div>
+        <div><b>Gravity Trampoline Park</b><a href="https://gravitykokomo.com/">gravitykokomo.com</a></div>
+        <div><b>Bluetongue Gallery</b><a href="https://mybluetonguegallery.com/">mybluetonguegallery.com</a></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <div class="skills">
+        <div><b>WordPress</b><span>WordPress, Gutenberg, WooCommerce, custom page templates, custom post types (Pods)</span></div>
+        <div><b>Front-end</b><span>HTML5, CSS3, JavaScript, jQuery, Bootstrap, responsive design, cross-browser testing</span></div>
+        <div><b>Integrations</b><span>Basic PHP, third-party plugins, forms, membership, directory, subscription flows</span></div>
+        <div><b>AI tools</b><span>Claude Code, Lovable, Elementor AI, Kimi, MiniMax</span></div>
+        <div><b>Also</b><span>SQL, C, C++, Core Java</span></div>
+      </div>
+    </section>
+
+    <div class="two">
+      <section>
+        <h2>Education</h2>
+        <div class="small">
+          <div><b>B.E. Computer Science and Engineering</b><br /><span>Shri Shankaracharya Institute of Professional Management and Technology, Raipur · 74.2%</span></div>
+          <div><b>Class 12, CBSE</b><br /><span>Oriental Public School, Ambikapur · 2016 · 78%</span></div>
+          <div><b>Class 10, CBSE</b><br /><span>Oriental Public School, Ambikapur · 2014 · CGPA 8.2</span></div>
+        </div>
+      </section>
+      <section>
+        <h2>Training</h2>
+        <div class="small">
+          <div><b>Core Java with MySQL</b><br /><span>Certificate · INNOLATE</span></div>
+          <div><b>Bootstrap with HTML and CSS</b><br /><span>Certificate · INNOLATE</span></div>
+          <div><b>Academic projects</b><br /><span>Online car rental (PHP, MySQL, Bootstrap), bus reservation (HTML, CSS, Bootstrap), airline management (Java, MySQL)</span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>See the live sites and more at <a href="https://muskan-portfolio.space.fast/">muskan-portfolio.space.fast</a></footer>
+  </main>
+</div>
+</body>
+</html>
