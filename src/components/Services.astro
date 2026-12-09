@@ -1,0 +1,148 @@
+---
+import { services } from '../data/site';
+---
+
+<section class="services section" id="services" aria-labelledby="services-title">
+  <div class="wrap">
+    <div class="services__head">
+      <p class="eyebrow" data-reveal><span>(02)</span><span>What I do</span></p>
+      <h2 class="display h2" id="services-title" data-reveal>
+        Where I can <em>help</em>
+      </h2>
+      <p class="services__intro" data-reveal>
+        Four areas I work in, all grounded in 6+ years of building and supporting WordPress websites.
+      </p>
+    </div>
+
+    <ol class="services__list">
+      {
+        services.map((s, i) => (
+          <li class="svc" data-reveal style={`--d:${i % 2}`}>
+            <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="svc__name display">{s.name}</h3>
+            <p class="svc__body">{s.body}</p>
+            <svg class="svc__arrow" viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+              <path d="M6 26L26 6M11 6h15v15" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .services__head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(3rem, 7vw, 6rem);
+  }
+  .services__intro {
+    max-width: 30rem;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 900px) {
+    .services__head {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: 'eyebrow eyebrow' 'title intro';
+      align-items: end;
+    }
+    .services__head .eyebrow {
+      grid-area: eyebrow;
+    }
+    .services__intro {
+      grid-area: intro;
+      max-width: 22rem;
+    }
+  }
+
+  .services__list {
+    border-top: 1px solid var(--ink);
+  }
+  .svc {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      'num name arrow'
+      '. body body';
+    gap: 0.5rem 1.25rem;
+    padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0.5rem, 2vw, 1.75rem);
+    border-bottom: 1px solid var(--ink);
+    isolation: isolate;
+    transition: color 0.5s var(--ease-out);
+  }
+  .svc::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .svc__num {
+    grid-area: num;
+    padding-top: 0.6em;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--accent-deep);
+    transition: color 0.5s var(--ease-out);
+  }
+  .svc__name {
+    grid-area: name;
+    font-size: clamp(2rem, 1.2rem + 3.6vw, 5.25rem);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    transition:
+      transform 0.6s var(--ease-out),
+      font-variation-settings 0.6s var(--ease-out);
+  }
+  .svc__body {
+    grid-area: body;
+    max-width: 34rem;
+    color: var(--ink-soft);
+    transition: color 0.5s var(--ease-out);
+  }
+  .svc__arrow {
+    grid-area: arrow;
+    align-self: center;
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  @media (min-width: 1024px) {
+    .svc {
+      grid-template-columns: 4rem minmax(0, 1.4fr) minmax(0, 1fr) 3rem;
+      grid-template-areas: 'num name body arrow';
+      align-items: center;
+    }
+    .svc:nth-child(even) .svc__name {
+      padding-left: 2.5ch;
+    }
+  }
+
+  @media (hover: hover) {
+    .svc:hover {
+      color: var(--paper);
+    }
+    .svc:hover::before {
+      transform: scaleY(1);
+    }
+    .svc:hover .svc__num {
+      color: var(--accent-on-ink);
+    }
+    .svc:hover .svc__body {
+      color: var(--muted-on-ink);
+    }
+    .svc:hover .svc__name {
+      transform: translateX(1.25rem);
+      font-style: italic;
+    }
+    .svc:hover .svc__arrow {
+      transform: rotate(45deg);
+      color: var(--accent-on-ink);
+    }
+  }
+</style>

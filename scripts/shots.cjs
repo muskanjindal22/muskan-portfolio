@@ -16,7 +16,7 @@ for (const [n, w, h] of [['desktop', 1440, 900], ['tablet', 820, 1180], ['mobile
   await p.waitForTimeout(2200);
   if (full) {
     // trigger reveals
-    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise(r => setTimeout(r, 60)); } scrollTo(0, 0); });
+    await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 60)); } scrollTo({ top: 0, behavior: 'instant' }); });
     await p.waitForTimeout(1200);
   }
   await p.screenshot({ path: `${out}/${n}.png`, fullPage: full });

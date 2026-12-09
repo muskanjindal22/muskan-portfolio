@@ -1,0 +1,13 @@
+---
+/**
+ * Renders a value from site.ts. Real strings render as-is; placeholders render
+ * as a dashed "TODO" chip so they can't be missed.
+ */
+import { isTodo, type Maybe } from '../data/site';
+interface Props {
+  value: Maybe<string>;
+}
+const { value } = Astro.props;
+---
+
+{isTodo(value) ? <span class="todo" data-todo>TODO: {value.label}</span> : value}
