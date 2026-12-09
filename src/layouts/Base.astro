@@ -86,16 +86,41 @@ const jsonLd = {
           (entries) => {
             for (const e of entries) {
               if (e.isIntersecting) {
-                e.target.classList.add('is-in', 'is-typed');
+                const t = (e.target as HTMLElement & { _reveal?: HTMLElement })._reveal ?? e.target;
+                t.classList.add('is-in', 'is-typed');
                 io.unobserve(e.target);
               }
             }
           },
           { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
         );
-        els.forEach((el) => io.observe(el));
+        els.forEach((el) => {
+          // Masked headings report as invisible, so watch their wrapper instead.
+          if (el.matches('.h2') && el.parentElement) {
+            (el.parentElement as HTMLElement & { _reveal?: HTMLElement })._reveal = el;
+            io.observe(el.parentElement);
+          } else io.observe(el);
+        });
       } else {
         els.forEach((el) => el.classList.add('is-in', 'is-typed'));
+      }
+
+      // Magnetic buttons: drift a little towards the pointer.
+      if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+        document
+          .querySelectorAll<HTMLElement>('.btn, .hero__btn, .hero__dl, .nav__cta, .contact__btn, .copy-btn')
+          .forEach((el) => {
+            el.setAttribute('data-magnetic', '');
+            el.addEventListener('pointermove', (e) => {
+              const r = el.getBoundingClientRect();
+              el.style.setProperty('--mgx', `${(e.clientX - r.left - r.width / 2) * 0.25}px`);
+              el.style.setProperty('--mgy', `${(e.clientY - r.top - r.height / 2) * 0.35}px`);
+            });
+            el.addEventListener('pointerleave', () => {
+              el.style.setProperty('--mgx', '0px');
+              el.style.setProperty('--mgy', '0px');
+            });
+          });
       }
     </script>
   </body>

@@ -207,6 +207,8 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     width: auto;
     max-width: none;
   }
+  .hero__panel :global(picture) { transform: translateY(var(--py, 0px)); }
+  .hero__name { transform: translateY(var(--ny, 0px)); }
   .hero__panel :global(picture img) {
     height: 100%;
     width: auto;
@@ -599,4 +601,16 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     st.addEventListener('pointerup', drop);
     st.addEventListener('pointercancel', drop);
   });
+
+  // Gentle parallax: the photo and the name drift at different speeds.
+  if (panel && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    let tk = false;
+    const par = () => {
+      tk = false;
+      const y = Math.min(scrollY, innerHeight);
+      panel.style.setProperty('--py', `${y * 0.12}px`);
+      panel.style.setProperty('--ny', `${y * 0.3}px`);
+    };
+    addEventListener('scroll', () => { if (!tk) { tk = true; requestAnimationFrame(par); } }, { passive: true });
+  }
 </script>

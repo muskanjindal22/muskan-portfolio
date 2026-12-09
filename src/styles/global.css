@@ -224,17 +224,6 @@ button {
   gap: 1rem 2rem;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
 }
-.section-head[data-tag]::before {
-  content: attr(data-tag);
-  content: attr(data-tag) / '';
-  flex-basis: 100%;
-  width: fit-content;
-  margin-bottom: -0.25rem;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--orange-ink);
-  white-space: nowrap;
-}
 .section-head p {
   max-width: 26rem;
   color: var(--muted);
@@ -383,6 +372,24 @@ button {
   opacity: 1;
   transform: none;
 }
+/* Big headings rise out of a mask instead of fading. */
+.js .h2[data-reveal] {
+  opacity: 1;
+  transform: translateY(0.35em);
+  clip-path: inset(-0.2em -1em 100% -1em);
+  transition:
+    clip-path 1s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.js .h2[data-reveal].is-in {
+  transform: none;
+  clip-path: inset(-0.2em -1em -0.4em -1em);
+}
+/* Magnetic buttons drift towards the pointer (JS sets --mx/--my). */
+[data-magnetic] {
+  translate: var(--mgx, 0px) var(--mgy, 0px);
+  transition: translate 0.35s cubic-bezier(0.34, 1.6, 0.5, 1);
+}
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -395,9 +402,11 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .js [data-reveal] {
+  .js [data-reveal],
+  .js .h2[data-reveal] {
     opacity: 1;
     transform: none;
+    clip-path: none;
   }
 }
 

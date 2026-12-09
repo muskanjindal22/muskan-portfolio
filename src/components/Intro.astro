@@ -25,8 +25,9 @@ const columns = [
   <div class="wrap">
     <h2 id="intro-title" class="sr-only">About my work</h2>
     <p class="label intro__label" data-reveal>About me</p>
-    <p class="intro__statement" data-reveal>
-      <span class="intro__lead">{lead}</span> <span class="intro__main">{main}</span>
+    <p class="intro__statement" data-words>
+      {lead.split(' ').map((w) => <span class="w">{w} </span>)}
+      {main.split(' ').map((w) => <span class="w w--main">{w} </span>)}
     </p>
 
     <ul class="intro__platforms" aria-label="Platforms I build with" data-reveal>
@@ -70,8 +71,14 @@ const columns = [
     letter-spacing: -0.04em;
     text-wrap: balance;
   }
-  .intro__lead { color: color-mix(in oklab, var(--ink) 32%, var(--paper)); }
-  .intro__main { color: var(--ink); }
+  /* Words fill from pale to ink as the statement scrolls past (JS sets --on). */
+  .intro__statement .w {
+    color: color-mix(in oklab, var(--ink) calc(16% + var(--on, 1) * 84%), var(--paper));
+    transition: color 0.2s linear;
+  }
+  .intro__statement .w--main {
+    color: color-mix(in oklab, var(--orange-ink) calc(var(--on, 1) * 100%), color-mix(in oklab, var(--ink) 16%, var(--paper)));
+  }
   .intro__platforms {
     display: flex;
     flex-wrap: wrap;
@@ -177,6 +184,25 @@ const columns = [
 </style>
 
 <script>
+  // Scroll-linked fill for the intro statement.
+  const st = document.querySelector<HTMLElement>('[data-words]');
+  if (st && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = Array.from(st.querySelectorAll<HTMLElement>('.w'));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = st.getBoundingClientRect();
+      const start = innerHeight * 0.85;
+      const end = innerHeight * 0.35;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.6)));
+      const lit = p * words.length;
+      words.forEach((w, i) => w.style.setProperty('--on', String(Math.min(1, Math.max(0, lit - i)))));
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    addEventListener('resize', update);
+    update();
+  }
+
   // Stat numbers count up the first time they scroll into view.
   const nums = document.querySelectorAll<HTMLElement>('[data-count]');
   if (nums.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
