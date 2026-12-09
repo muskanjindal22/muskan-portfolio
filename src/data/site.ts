@@ -240,7 +240,7 @@ export const skills: { group: string; items: Maybe<string>[] }[] = [
     group: 'Integrations',
     items: ['Basic PHP', 'Third-party plugins', 'Forms', 'Membership', 'Directory', 'Subscription flows'],
   },
-  { group: 'AI tools', items: [todo('List the AI tools in your workflow')] },
+  { group: 'AI tools', items: ['Claude Code', 'Lovable', 'Elementor AI', 'Kimi', 'MiniMax'] },
   {
     group: 'Client success',
     items: ['Requirement analysis', 'Client calls', 'Task coordination', 'Progress reporting', 'Documentation & handoff'],
@@ -277,7 +277,7 @@ export const faqs = [
   },
   {
     q: 'Do you use AI-assisted tools?',
-    a: 'Yes. I use AI tools to move faster on routine development tasks, and I review everything they produce myself. They speed up the work; they don’t replace the care that goes into it.',
+    a: 'Yes. I use AI tools like Claude Code, Lovable, Elementor AI, Kimi and MiniMax to move faster on routine development tasks, and I review everything they produce myself. They speed up the work; they don’t replace the care that goes into it.',
   },
   {
     q: 'How do you handle client communication and support?',
