@@ -1,5 +1,7 @@
 ---
 import { services, capabilities } from '../data/site';
+
+const total = String(services.length).padStart(2, '0');
 ---
 
 <section class="services section" id="services" aria-labelledby="services-title">
@@ -9,20 +11,38 @@ import { services, capabilities } from '../data/site';
       <p data-reveal style="--d:1">From the first build to looking after the client long after launch.</p>
     </div>
 
-    <ol class="bento" data-spot>
-      {
-        services.map((s, i) => (
-          <li class:list={['bento__card', `bento__card--${i + 1}`]} data-reveal style={`--d:${i}`}>
-            <span class="bento__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="bento__name">{s.name}</h3>
-            <p class="bento__body">{s.body}</p>
-            <ul class="bento__tags" aria-label="Includes">
-              {s.tags.map((t) => <li>{t}</li>)}
-            </ul>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="svc">
+      <ol class="svc__list" data-svc>
+        {
+          services.map((s, i) => (
+            <li class:list={['svc__row', i === 0 && 'is-active']} data-reveal style={`--d:${i}`} tabindex="0" data-i={i}>
+              <span class="svc__num">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="svc__name">{s.name}</h3>
+              <p class="svc__body">{s.body}</p>
+              <ul class="svc__tags" aria-label="Includes">
+                {s.tags.map((t) => <li>{t}</li>)}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="svc__panel" aria-hidden="true">
+        {
+          services.map((s, i) => (
+            <div class:list={['svc__slide', i === 0 && 'is-active']} data-slide={i}>
+              <p class="svc__count">
+                {String(i + 1).padStart(2, '0')} / {total}
+              </p>
+              <p class="svc__big">{s.name}</p>
+              <ul class="svc__chips">
+                {s.tags.map((t) => <li>{t}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
 
     <div class="caps">
       <p class="label" data-reveal>Also in my toolkit</p>
@@ -41,94 +61,145 @@ import { services, capabilities } from '../data/site';
 </section>
 
 <style>
-  .services {
-    margin-inline: clamp(0.5rem, 1.5vw, 1rem);
-    border-radius: clamp(1.5rem, 3vw, 2.5rem);
-    background:
-      radial-gradient(60% 50% at 85% 0%, rgba(255, 122, 47, 0.22), transparent 70%),
-      #14110f;
-    color: var(--paper);
-  }
-  .services :global(.section-head p) { color: rgba(255, 255, 255, 0.6); }
-
-  .bento {
+  .svc {
     display: grid;
-    gap: 0.75rem;
+    gap: 2rem;
   }
-  @media (min-width: 900px) {
-    .bento { grid-template-columns: repeat(3, 1fr); }
-    .bento__card--1, .bento__card--4 { grid-column: span 2; }
+  @media (min-width: 1000px) {
+    .svc {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
   }
-  .bento__card {
-    --mx: 50%;
-    --my: 50%;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-    min-height: 17rem;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-    border-radius: 1.5rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04);
-    transition: border-color 0.3s, translate 0.5s var(--ease-out), opacity 0.8s, transform 0.8s;
+
+  .svc__list {
+    border-top: 1px solid var(--ink);
   }
-  .bento__card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(255, 122, 47, 0.28), transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
+  .svc__row {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    padding: clamp(1.25rem, 2.4vw, 1.75rem) 0;
+    border-bottom: 1px solid var(--line);
+    cursor: default;
+    outline: none;
   }
-  .bento__card { isolation: isolate; }
-  .bento__card:hover { border-color: rgba(255, 145, 71, 0.6); translate: 0 -4px; }
-  .bento__card:hover::before { opacity: 1; }
-  .bento__card--2 {
-    background: var(--orange);
-    border-color: transparent;
-    color: #14110f;
+  .svc__num {
+    padding-top: 0.6em;
+    font: 500 0.75rem var(--font-mono);
+    color: var(--muted);
+    transition: color 0.3s;
   }
-  .bento__card--2 .bento__body { color: rgba(20, 17, 15, 0.75); }
-  .bento__card--2 .bento__num { -webkit-text-stroke-color: rgba(20, 17, 15, 0.45); }
-  .bento__card--2 .bento__tags li { border-color: rgba(20, 17, 15, 0.3); }
-  .bento__num {
-    position: absolute;
-    right: 1.25rem;
-    bottom: -1.5rem;
-    font: 800 clamp(6rem, 4rem + 6vw, 10rem)/1 var(--font-display);
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.18);
-    pointer-events: none;
-  }
-  .bento__name,
-  .bento__body,
-  .bento__tags { position: relative; z-index: 1; }
-  .bento__name {
-    max-width: 16ch;
-    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
+  .svc__name {
+    font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.6rem);
     font-weight: 600;
-    line-height: 1;
+    line-height: 1.05;
     letter-spacing: -0.045em;
+    transition: color 0.3s, translate 0.4s var(--ease-out);
   }
-  .bento__body {
-    max-width: 42ch;
-    color: rgba(255, 255, 255, 0.65);
+  .svc__body {
+    grid-column: 2;
+    max-width: 44ch;
+    color: var(--muted);
   }
-  .bento__tags {
+  .svc__tags {
+    grid-column: 2;
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: auto;
-    max-width: 75%;
+    margin-top: 0.4rem;
   }
-  .bento__tags li {
-    padding: 0.3rem 0.7rem;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+  .svc__tags li {
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--line);
     border-radius: 999px;
     font: 500 0.75rem var(--font-mono);
+  }
+  .svc__row.is-active .svc__num,
+  .svc__row:focus-visible .svc__num { color: var(--orange-ink); }
+  .svc__row.is-active .svc__name { translate: 0.4rem 0; }
+  .svc__row:focus-visible { box-shadow: inset 3px 0 0 var(--orange); }
+
+  /* Wide screens: the rows stay lean and the panel shows the detail. */
+  @media (min-width: 1000px) {
+    .svc__tags { display: none; }
+    .svc__body {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.45s var(--ease-out), opacity 0.3s;
+    }
+    .svc__row.is-active .svc__body {
+      max-height: 6rem;
+      opacity: 1;
+    }
+    .svc__row:not(.is-active) .svc__name { color: color-mix(in oklab, var(--ink) 45%, var(--paper)); }
+  }
+
+  .svc__panel { display: none; }
+  @media (min-width: 1000px) {
+    .svc__panel {
+      position: sticky;
+      top: 6rem;
+      display: grid;
+      min-height: 26rem;
+      border-radius: 1.75rem;
+      overflow: hidden;
+      background:
+        radial-gradient(70% 60% at 80% 10%, rgba(255, 214, 170, 0.5), transparent 70%),
+        linear-gradient(160deg, var(--orange-2), var(--orange) 55%, #e0561a);
+      color: #14110f;
+    }
+    .svc__panel::after {
+      content: '';
+      position: absolute;
+      inset: auto -4rem -6rem auto;
+      width: 18rem;
+      height: 18rem;
+      border-radius: 50%;
+      border: 1.5px solid rgba(20, 17, 15, 0.18);
+      box-shadow: 0 0 0 2.5rem rgba(255, 255, 255, 0.06), 0 0 0 5rem rgba(255, 255, 255, 0.04);
+      pointer-events: none;
+    }
+  }
+  .svc__slide {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+    opacity: 0;
+    translate: 0 1rem;
+    transition: opacity 0.35s, translate 0.5s var(--ease-out);
+  }
+  .svc__slide.is-active {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .svc__count {
+    font: 500 0.75rem var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  .svc__big {
+    margin-top: auto;
+    max-width: 12ch;
+    font-size: clamp(2.2rem, 1.2rem + 2.4vw, 3.4rem);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    color: var(--white);
+  }
+  .svc__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .svc__chips li {
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    font: 500 0.8125rem var(--font-mono);
   }
 
   .caps {
@@ -140,19 +211,15 @@ import { services, capabilities } from '../data/site';
     margin-top: 1rem;
   }
   @media (min-width: 640px) {
-    .caps__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    .caps__grid { grid-template-columns: repeat(2, 1fr); }
   }
   @media (min-width: 1100px) {
-    .caps__grid {
-      grid-template-columns: repeat(4, 1fr);
-    }
+    .caps__grid { grid-template-columns: repeat(4, 1fr); }
   }
   .caps__item {
     padding: 1.5rem;
     border-radius: var(--radius);
-    border: 1px dashed rgba(255, 255, 255, 0.2);
+    background: var(--white);
   }
   .caps__item h3 {
     font-size: 1.0625rem;
@@ -162,17 +229,23 @@ import { services, capabilities } from '../data/site';
   .caps__item p {
     margin-top: 0.5rem;
     font-size: 0.9375rem;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
   }
 </style>
 
 <script>
-  // Spotlight that follows the pointer inside each service card.
-  document.querySelectorAll<HTMLElement>('[data-spot] > li').forEach((card) => {
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  // Hovering or focusing a service row shows its detail in the side panel.
+  const list = document.querySelector<HTMLElement>('[data-svc]');
+  if (list) {
+    const rows = Array.from(list.querySelectorAll<HTMLElement>('.svc__row'));
+    const slides = Array.from(document.querySelectorAll<HTMLElement>('.svc__slide'));
+    const show = (i: number) => {
+      rows.forEach((r, j) => r.classList.toggle('is-active', i === j));
+      slides.forEach((s, j) => s.classList.toggle('is-active', i === j));
+    };
+    rows.forEach((r, i) => {
+      r.addEventListener('pointerenter', () => show(i));
+      r.addEventListener('focus', () => show(i));
     });
-  });
+  }
 </script>
