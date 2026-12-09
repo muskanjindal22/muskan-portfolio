@@ -1,0 +1,185 @@
+---
+import { person, stats } from '../data/site';
+
+const platforms = ['WordPress', 'Elementor', 'WooCommerce', 'Gutenberg', 'WPBakery', 'Divi', 'Avada', 'Webflow'];
+const words = person.intro.split(' ');
+const columns = [
+  {
+    title: 'What I do',
+    body: 'WordPress websites built from Figma or PSD designs and client requirements, then customised and maintained.',
+  },
+  {
+    title: 'Where I do it',
+    body: 'At Seahawk Media since 2021, as a Web Developer, then Senior Web Developer, and now Customer Success Manager.',
+  },
+  {
+    title: 'How I work',
+    body: 'AI tools speed up the routine parts. Every page is still reviewed by hand, and clients get clear updates throughout.',
+  },
+];
+---
+
+<section class="intro section" aria-labelledby="intro-title">
+  <div class="wrap">
+    <h2 id="intro-title" class="sr-only">About my work</h2>
+    <p class="intro__statement" data-words>
+      {words.map((w) => <span class="w">{w} </span>)}
+    </p>
+
+    <ul class="intro__platforms" aria-label="Platforms I build with" data-reveal>
+      {platforms.map((p) => <li class="chip">{p}</li>)}
+    </ul>
+
+    <div class="intro__cols">
+      {
+        columns.map((c, i) => (
+          <div class="intro__col" data-reveal style={`--d:${i}`}>
+            <h3>{c.title}</h3>
+            <p>{c.body}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <dl class="intro__stats">
+      {
+        stats.map((s, i) => (
+          <div class="stat" data-reveal style={`--d:${i}`}>
+            <dt>{s.label}</dt>
+            <dd>
+              {s.value}
+              <span>{s.suffix}</span>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .intro__statement {
+    max-width: 22ch;
+    font-size: clamp(2rem, 1rem + 3.6vw, 4.25rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+  }
+  /* Words fade from light to ink as you scroll (JS). Without JS: plain ink. */
+  :global(.js) .intro__statement .w {
+    color: color-mix(in oklab, var(--ink) calc(18% + var(--on, 0) * 82%), var(--paper));
+    transition: color 0.25s linear;
+  }
+  .intro__platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .intro__platforms .chip {
+    background: var(--white);
+    border-color: transparent;
+  }
+  .intro__cols {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+  }
+  @media (min-width: 760px) {
+    .intro__cols {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    .intro__col {
+      padding-right: 2rem;
+    }
+    .intro__col + .intro__col {
+      padding-left: 2rem;
+      border-left: 1px solid var(--line);
+    }
+  }
+  .intro__col h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .intro__col p {
+    margin-top: 0.5rem;
+    color: var(--muted);
+    max-width: 34ch;
+  }
+
+  .intro__stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  @media (min-width: 900px) {
+    .intro__stats {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: space-between;
+    gap: 2.5rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .stat:first-child {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .stat:first-child dt {
+    color: var(--muted-dark);
+  }
+  .stat dt {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .stat dd {
+    font-size: clamp(3rem, 2rem + 3vw, 5rem);
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+  .stat dd span {
+    color: var(--orange);
+  }
+</style>
+
+<script>
+  // Scroll-linked word highlight for the intro statement.
+  const el = document.querySelector<HTMLElement>('[data-words]');
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const words = Array.from(el.querySelectorAll<HTMLElement>('.w'));
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = el.getBoundingClientRect();
+      const vh = innerHeight;
+      // 0 when the block's top reaches 85% of the viewport, 1 when its bottom reaches 45%.
+      const start = vh * 0.85;
+      const end = vh * 0.45;
+      const p = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height)));
+      const lit = p * words.length;
+      words.forEach((w, i) => w.style.setProperty('--on', String(Math.min(1, Math.max(0, lit - i)))));
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+  } else if (el) {
+    el.querySelectorAll<HTMLElement>('.w').forEach((w) => w.style.setProperty('--on', '1'));
+  }
+</script>

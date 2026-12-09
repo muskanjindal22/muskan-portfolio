@@ -10,14 +10,8 @@
 
 import avaso from '../assets/work/avaso.jpg';
 import fidos from '../assets/work/fidos-fancy.jpg';
-import iaml from '../assets/work/iaml.jpg';
-import dramas from '../assets/work/chasing-dramas.jpg';
 import mmc from '../assets/work/mixed-migration.jpg';
 import artzone from '../assets/work/artzone4kids.jpg';
-import semper from '../assets/work/semperverus.jpg';
-import bike from '../assets/work/go-by-bike.jpg';
-import albion from '../assets/work/albion-classes.jpg';
-import gravity from '../assets/work/gravity.jpg';
 import bluetongue from '../assets/work/bluetongue.jpg';
 
 /** A placeholder value. Rendered visibly (dashed) by <Todo />-aware components. */
@@ -44,7 +38,7 @@ export const person = {
   availability: 'Open to freelance, agency and job offers',
   intro: 'I build and deliver WordPress websites faster, with AI tools working alongside hands-on development, and I look after clients from first call to long after launch.',
   portraitAlt:
-    'Muskan Jindal smiling, with long dark hair, wearing a bright magenta-pink shirt against a warm cream wall',
+    'Muskan Jindal smiling, with long dark hair, wearing a bright magenta-pink shirt',
 } as const;
 
 export const seo = {
@@ -119,62 +113,72 @@ export const capabilities = [
   { name: 'Custom content', body: 'Custom post types, including a Pods-based CPT.' },
 ] as const;
 
-// ─── Selected work ───────────────────────────────────────────────────────────
-export type ProjectKind = 'ai' | 'shop' | 'reg' | 'dir' | 'other';
-export const projectFilters: { key: ProjectKind | 'all'; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'ai', label: 'AI-built' },
-  { key: 'shop', label: 'E-commerce' },
-  { key: 'reg', label: 'Registration' },
-  { key: 'dir', label: 'Directory' },
-  { key: 'other', label: 'Other' },
-];
-
+// ─── Selected work (five featured live sites) ───────────────────────────────
 export interface Project {
   title: string;
   category: string;
-  kind: ProjectKind;
   url: string;
-  /** Full-page screenshot: it scrolls inside the frame on hover. */
+  /** Short description of the site itself (taken from the live site). */
+  blurb: string;
+  tags: string[];
+  /** Card look in the stack, and the tint behind the screenshot. */
+  tone: 'light' | 'dark' | 'paper';
+  tint: string;
+  /** Full-page screenshot: it scrolls inside the browser frame on hover. */
   image: ImageMetadata;
 }
 
 export const projects: Project[] = [
-  { title: 'AVASO', category: 'AI-built', kind: 'ai', url: 'https://avasostaging.kinsta.cloud/', image: avaso },
-  { title: 'Fido’s Fancy', category: 'E-commerce', kind: 'shop', url: 'https://fidosfancy.com/', image: fidos },
-  { title: 'IAML', category: 'Registration', kind: 'reg', url: 'https://www.iaml.info/', image: iaml },
-  { title: 'Chasing Dramas', category: 'Directory', kind: 'dir', url: 'https://www.chasingdramas.com/', image: dramas },
-  { title: 'Mixed Migration Centre', category: 'Research and publishing', kind: 'other', url: 'https://mixedmigration.org/', image: mmc },
-  { title: 'ArtZone4Kids', category: 'Children’s art studio', kind: 'other', url: 'https://artzone4kids.com', image: artzone },
-  { title: 'SemperVerus', category: 'AI-built', kind: 'ai', url: 'https://semperverus.com/', image: semper },
-  { title: 'Go By Bike', category: 'AI-built', kind: 'ai', url: 'https://www.gobybikepdx.com/', image: bike },
-  { title: 'Albion Classes', category: 'Education', kind: 'other', url: 'https://albionclasses.com/', image: albion },
-  { title: 'Gravity Trampoline Park', category: 'Entertainment', kind: 'other', url: 'https://gravitykokomo.com/', image: gravity },
-  { title: 'Bluetongue Gallery', category: 'Art gallery', kind: 'other', url: 'https://mybluetonguegallery.com/', image: bluetongue },
-];
-
-/** More live sites (no screenshots). */
-export const moreSites = [
-  'en.fit-ift.org',
-  'inapp.com',
-  'moranlogistics.com',
-  'indiahoney.org',
-  'weddingsbypamela.com',
-  'spearity.com',
-  'dotkrause.com',
-  'revatikhattar.com',
-  'highmountainyouth.org',
-  'soma-accountants.ca',
-  'lobiondolaw.com',
-  'alkpositive.org.au',
-  'kansaszencenter.org',
-  'morgancreekfoundation.org',
-  'polyhymniasings.org',
-  'privatetoursofnyc.com',
-  'golfrangenetting.com',
-  'valleydrillinginc.com',
-  'fabiolavelasquezphotography.com',
-  'canyonroadarts.com',
+  {
+    title: 'AVASO',
+    category: 'AI-built',
+    url: 'https://avasostaging.kinsta.cloud/',
+    blurb: 'A technology lifecycle partner working across 180+ countries, from sourcing and deployment to support and recovery.',
+    tags: ['AI-built', 'Corporate', 'Responsive'],
+    tone: 'light',
+    tint: '#d7e6f2',
+    image: avaso,
+  },
+  {
+    title: 'Fido’s Fancy',
+    category: 'E-commerce',
+    url: 'https://fidosfancy.com/',
+    blurb: 'An online shop for pet clothes and accessories, built to keep furry friends stylish and comfortable.',
+    tags: ['E-commerce', 'Online shop', 'Products'],
+    tone: 'dark',
+    tint: '#f0d9ee',
+    image: fidos,
+  },
+  {
+    title: 'Mixed Migration Centre',
+    category: 'Research & publishing',
+    url: 'https://mixedmigration.org/',
+    blurb: 'A leading knowledge centre on mixed migration, sharing data, publications and analysis with policy makers.',
+    tags: ['Publishing', 'Research', 'Data'],
+    tone: 'paper',
+    tint: '#d5ece5',
+    image: mmc,
+  },
+  {
+    title: 'ArtZone4Kids',
+    category: 'Children’s art studio',
+    url: 'https://artzone4kids.com',
+    blurb: 'A children’s art studio with daily classes, Art-Play and Friday night art sessions, plus programs and bookings.',
+    tags: ['Education', 'Programs', 'Schedule'],
+    tone: 'light',
+    tint: '#fde3cf',
+    image: artzone,
+  },
+  {
+    title: 'Bluetongue Gallery',
+    category: 'Art gallery',
+    url: 'https://mybluetonguegallery.com/',
+    blurb: 'A vibrant online home for an art gallery, its art agency and art programs.',
+    tags: ['Gallery', 'Portfolio', 'Bold visuals'],
+    tone: 'dark',
+    tint: '#cfe9f0',
+    image: bluetongue,
+  },
 ];
 
 // ─── Career (Seahawk Media: one company, three roles) ───────────────────────

@@ -1,39 +1,81 @@
 ---
 import { person } from '../data/site';
 const year = new Date().getFullYear();
+const links = [
+  { href: '#work', label: 'Work' },
+  { href: '#services', label: 'Services' },
+  { href: '#about', label: 'About' },
+  { href: '#faq', label: 'FAQ' },
+  { href: '#contact', label: 'Contact' },
+];
 ---
 
-<footer class="footer theme-dark">
-  <div class="wrap footer__inner">
-    <p class="footer__big display" aria-hidden="true">Muskan <span class="grad-text">Jindal</span></p>
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <p class="footer__name">{person.name}</p>
+      <nav aria-label="Footer">
+        <ul>
+          {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
     <div class="footer__row label">
-      <span>© {year} {person.name}</span>
+      <span class="status">{person.availability}</span>
       <span>{person.title}</span>
-      <a href="#top">Back to top ↑</a>
+      <span>© {year} · <a href="#top">Back to top ↑</a></span>
     </div>
   </div>
 </footer>
 
 <style>
   .footer {
-    padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+    padding: 0 var(--gutter) 0.75rem;
   }
   .footer__inner {
     display: grid;
-    gap: 2rem;
+    gap: 2.5rem;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
   }
-  .footer__big {
-    font-size: clamp(3.5rem, 14.5vw, 18rem);
-    line-height: 0.8;
-    white-space: nowrap;
+  .footer__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .footer__name {
+    font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+  }
+  .footer__top ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+  }
+  .footer__top a {
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .footer__top a:hover {
+    color: var(--orange);
   }
   .footer__row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     gap: 0.75rem 2rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-dark);
+    color: var(--muted-dark);
   }
   .footer__row a {
-    color: var(--cream);
+    color: var(--paper);
   }
 </style>

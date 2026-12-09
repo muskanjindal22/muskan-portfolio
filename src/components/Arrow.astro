@@ -1,0 +1,11 @@
+---
+/** Up-right arrow used inside button dots and links. Decorative. */
+interface Props {
+  size?: number;
+}
+const { size = 14 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="0 0 14 14" fill="none" aria-hidden="true">
+  <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>

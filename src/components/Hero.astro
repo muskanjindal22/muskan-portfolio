@@ -1,354 +1,267 @@
 ---
 import { Picture } from 'astro:assets';
-import portrait from '../assets/portrait-crop.jpg';
-import { person, stats } from '../data/site';
+import Arrow from './Arrow.astro';
+import Todo from './Todo.astro';
+import cutout from '../assets/portrait-cut.png';
+import { person, contact, stats, isTodo } from '../data/site';
 import { heroWidths, heroSizes } from '../lib/hero';
-const year = new Date().getFullYear();
+
+const projectsStat = stats.find((s) => s.label === 'Projects handled')!;
+const clientsStat = stats.find((s) => s.label === 'Happy clients')!;
 ---
 
-<header class="hero theme-dark" id="top">
-  <div class="hero__glow" aria-hidden="true"></div>
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="hero__panel">
+    <p class="hero__name" aria-hidden="true">{person.firstName}</p>
 
-  <div class="hero__meta label" aria-hidden="true">
-    <span>(Portfolio / ©{year})</span>
-    <span class="hero__meta-mid">WordPress · Customer success · AI</span>
-    <span>{person.location}</span>
-  </div>
+    <Picture
+      src={cutout}
+      formats={['webp']}
+      fallbackFormat="png"
+      widths={heroWidths}
+      sizes={heroSizes}
+      alt={person.portraitAlt}
+      class="hero__photo"
+      loading="eager"
+      fetchpriority="high"
+    />
 
-  <div class="hero__stage">
-    <h1 class="hero__name display">
-      <span class="sr-only">{person.name}, {person.title}</span>
-      <span class="hero__line" aria-hidden="true"><span>{person.firstName}</span></span>
-      <span class="hero__line hero__line--2" aria-hidden="true"><span class="grad-text">{person.lastName}</span></span>
-    </h1>
-
-    <figure class="hero__card">
-      <div class="hero__frame">
-        <Picture
-          src={portrait}
-          formats={['avif', 'webp']}
-          fallbackFormat="jpg"
-          widths={heroWidths}
-          sizes={heroSizes}
-          alt={person.portraitAlt}
-          loading="eager"
-          fetchpriority="high"
-          decoding="async"
-          layout="none"
-        />
+    <div class="hero__foot">
+      <p class="hero__role">— WordPress developer &amp; customer success</p>
+      <div class="hero__actions">
+        <a class="btn btn--light" href="#work">View my work <span class="btn__dot"><Arrow /></span></a>
+        <a class="hero__link" href="#contact">Get in touch</a>
       </div>
-      <figcaption class="hero__caption label">
-        <span><b>●</b> Now</span>
-        <span>{person.currentRole}</span>
-      </figcaption>
-
-      <svg class="hero__badge" viewBox="0 0 200 200" aria-hidden="true">
-        <defs>
-          <path id="badge-circle" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0"></path>
-        </defs>
-        <circle cx="100" cy="100" r="98" fill="var(--cream)"></circle>
-        <text>
-          <textPath href="#badge-circle">OPEN TO WORK ✦ FREELANCE ✦ AGENCY ✦ JOBS ✦</textPath>
-        </text>
-        <path d="M84 116 L116 84 M92 84 H116 V108" fill="none" stroke="var(--plum)" stroke-width="5"></path>
-      </svg>
-    </figure>
-  </div>
-
-  <div class="hero__bottom">
-    <div class="hero__intro">
-      <p class="hero__roles">
-        {
-          person.roles.map((r) => (
-            <span>
-              <i aria-hidden="true">↳</i> {r}
-            </span>
-          ))
-        }
+      <p class="hero__trust">
+        <span><b>{projectsStat.value}{projectsStat.suffix}</b> projects handled</span>
+        <span><b>{clientsStat.value}{clientsStat.suffix}</b> happy clients</span>
       </p>
-      <p class="hero__lede">{person.intro}</p>
-      <div class="hero__ctas">
-        <a class="btn" href="#work">
-          See my work
-          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"
-            ><path d="M1 8h13M9 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"></path></svg
-          >
-        </a>
-        <a class="btn btn--ghost" href="#contact">Hire me</a>
-      </div>
+    </div>
+  </div>
+
+  <div class="hero__card">
+    <div>
+      <h1 id="hero-title" class="hero__title">
+        Hi, I’m {person.firstName}. I build <em>WordPress websites</em> and look after the people they’re built for.
+      </h1>
+      <ul class="hero__list">
+        {person.roles.map((r) => <li>{r}</li>)}
+      </ul>
     </div>
 
-    <dl class="hero__stats">
+    <div class="hero__cv">
+      <p class="label">Résumé</p>
+      <p class="hero__cv-name">{person.name}</p>
+      <p class="hero__cv-role">{person.currentRole} at {person.employer}</p>
       {
-        stats.map((s, i) => (
-          <div style={`--i:${i}`}>
-            <dt>{s.label}</dt>
-            <dd>
-              {s.value}
-              <span>{s.suffix}</span>
-            </dd>
-          </div>
-        ))
+        isTodo(contact.resume) ? (
+          <p class="hero__cv-todo">
+            <Todo value={contact.resume} />
+          </p>
+        ) : (
+          <a class="btn btn--dark hero__cv-btn" href={contact.resume}>
+            Download CV <span class="btn__dot"><Arrow /></span>
+          </a>
+        )
       }
-    </dl>
+      <p class="status">{person.availability}</p>
+    </div>
   </div>
-</header>
+</section>
 
 <style>
   .hero {
-    position: relative;
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    gap: clamp(1.5rem, 3vw, 2.5rem);
-    min-height: 100svh;
-    padding: 6rem var(--gutter) 2.5rem;
-    overflow: clip;
-    isolation: isolate;
-  }
-  .hero__glow {
-    position: absolute;
-    z-index: -1;
-    width: 70vmax;
-    aspect-ratio: 1;
-    right: -20vmax;
-    top: -10vmax;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, color-mix(in oklab, var(--magenta) 38%, transparent), transparent 70%);
-    filter: blur(20px);
-    animation: drift 14s ease-in-out infinite alternate;
-  }
-  @keyframes drift {
-    to {
-      transform: translate(-12vmax, 14vmax) scale(1.15);
-    }
-  }
-
-  .hero__meta {
-    display: flex;
-    justify-content: space-between;
-    padding-top: 1rem;
-    animation: fade 1s var(--ease-out) 0.2s both;
-  }
-  .hero__meta-mid {
-    display: none;
-  }
-  @media (min-width: 760px) {
-    .hero__meta-mid {
-      display: inline;
-    }
-  }
-
-  /* ── Stage: giant name, portrait card in front ── */
-  .hero__stage {
-    position: relative;
-    display: grid;
-    align-content: center;
-  }
-  .hero__name {
-    display: grid;
-    font-size: clamp(6.5rem, 29vw, 22rem);
-    line-height: 0.8;
-    letter-spacing: -0.015em;
-  }
-  .hero__line {
-    display: block;
-    overflow: hidden;
-    padding-top: 0.04em;
-  }
-  .hero__line > span {
-    display: inline-block;
-    animation: rise 1.2s var(--ease-out) 0.15s both;
-  }
-  .hero__line--2 {
-    text-align: right;
-  }
-  .hero__line--2 > span {
-    animation-delay: 0.28s;
-  }
-  @keyframes rise {
-    from {
-      transform: translateY(100%);
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-  }
-
-  .hero__card {
-    position: relative;
-    z-index: 2;
-    justify-self: center;
-    width: min(72vw, 320px);
-    margin-top: -5vw;
-    animation: card-in 1.4s var(--ease-out) 0.45s both;
-  }
-  @keyframes card-in {
-    from {
-      opacity: 0;
-      transform: translateY(18%) rotate(6deg) scale(0.92);
-    }
-  }
-  .hero__frame {
-    overflow: hidden;
-    aspect-ratio: 4 / 5;
-    border-radius: var(--radius);
-    background: var(--cream-2);
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--cream) 15%, transparent),
-      0 40px 80px -30px color-mix(in oklab, var(--magenta) 55%, transparent);
-    transform: rotate(-2.5deg);
-    transition: transform 0.8s var(--ease-out);
-  }
-  .hero__card:hover .hero__frame {
-    transform: rotate(0deg) scale(1.02);
-  }
-  .hero__frame :global(picture),
-  .hero__frame :global(img) {
-    width: 100%;
-    height: 100%;
-  }
-  .hero__frame :global(img) {
-    object-fit: cover;
-    object-position: 50% 22%;
-  }
-  .hero__caption {
-    display: flex;
-    justify-content: space-between;
     gap: 0.75rem;
-    margin-top: 0.9rem;
-    font-size: 0.6875rem;
+    padding: calc(var(--nav-h) + 0.25rem) var(--gutter) 0.75rem;
+    max-width: calc(var(--max) + 2 * var(--gutter));
+    margin-inline: auto;
   }
-
-  .hero__badge {
-    position: absolute;
-    width: clamp(6rem, 9vw, 8.5rem);
-    left: -14%;
-    bottom: 14%;
-    font-family: var(--font-mono);
-    font-size: 15.5px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    fill: var(--plum);
-    animation: spin 18s linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* ── Bottom row ── */
-  .hero__bottom {
-    display: grid;
-    gap: 2rem;
-    animation: fade 1s var(--ease-out) 0.9s both;
-  }
-  .hero__roles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .hero__roles i {
-    font-style: normal;
-    color: var(--magenta);
-  }
-  .hero__lede {
-    max-width: 34rem;
-    margin-top: 1rem;
-    font-size: clamp(1.05rem, 1rem + 0.4vw, 1.3rem);
-    line-height: 1.45;
-    color: var(--muted);
-  }
-  .hero__ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-  }
-
-  .hero__stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--line);
-    align-self: end;
-  }
-  .hero__stats > div {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: 0.2rem;
-    padding: 1rem 1.25rem;
-    background: var(--plum);
-    transition: background-color 0.4s var(--ease-out);
-  }
-  .hero__stats > div:hover {
-    background: var(--plum-3);
-  }
-  .hero__stats dt {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-  .hero__stats dd {
-    font-family: var(--font-display);
-    font-stretch: 62%;
-    font-weight: 800;
-    font-size: clamp(2.75rem, 2rem + 2.6vw, 4.5rem);
-    line-height: 1;
-  }
-  .hero__stats dd span {
-    color: var(--magenta);
-  }
-  .hero__stats > div:nth-child(even) dd span {
-    color: var(--tangerine);
-  }
-
-  @media (min-width: 640px) {
-    .hero__card {
-      width: min(44vw, 380px);
-      margin-top: -6vw;
-      justify-self: start;
-      margin-left: 8%;
-    }
-    .hero__stats {
-      grid-template-columns: repeat(4, 1fr);
-    }
-  }
-
-  /* Desktop: the card floats over both name lines, so the name sits "behind" the portrait. */
   @media (min-width: 1024px) {
     .hero {
-      padding-inline: max(var(--gutter), (100% - var(--max)) / 2);
+      grid-template-columns: 1.65fr 1fr;
+      height: max(40rem, min(100svh, 62rem));
     }
-    .hero__name {
-      font-size: clamp(9rem, 19vw, 20rem);
+  }
+
+  /* ── Orange panel with the cut-out portrait ── */
+  .hero__panel {
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    min-height: min(132vw, 40rem);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(60% 55% at 62% 45%, rgba(255, 210, 160, 0.55), transparent 70%),
+      linear-gradient(160deg, var(--orange-2) 0%, var(--orange) 55%, #f4661c 100%);
+    isolation: isolate;
+  }
+  .hero__name {
+    position: absolute;
+    top: 0.04em;
+    left: 0;
+    right: 0;
+    z-index: -1;
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 900;
+    font-size: 25.5cqi;
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+    text-align: center;
+    text-transform: uppercase;
+    color: var(--white);
+    user-select: none;
+  }
+  .hero__photo,
+  .hero__panel :global(picture) {
+    position: absolute;
+    bottom: 0;
+    right: 4%;
+    height: 94%;
+    width: auto;
+    max-width: none;
+  }
+  .hero__panel :global(picture img),
+  .hero__panel > :global(img) {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    filter: drop-shadow(0 30px 40px rgba(120, 40, 0, 0.25));
+  }
+
+  .hero__foot {
+    position: absolute;
+    left: clamp(1rem, 3cqi, 2rem);
+    bottom: clamp(1rem, 3cqi, 2rem);
+    z-index: 2;
+    display: grid;
+    gap: 1rem;
+    max-width: 52%;
+  }
+  .hero__role {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+  }
+  .hero__link {
+    font-weight: 600;
+    text-underline-offset: 0.25em;
+    color: var(--ink);
+  }
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .hero__trust span {
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    font-size: 0.8125rem;
+    color: var(--ink);
+  }
+
+  /* Small screens: the photo sits on top, the actions below it. */
+  @media (max-width: 639.98px) {
+    .hero__panel {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto;
     }
-    .hero__card {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: clamp(220px, 18.5vw, 330px);
-      margin: 0;
-      translate: -50% -52%;
+    .hero__panel :global(picture),
+    .hero__photo {
+      position: relative;
+      right: auto;
+      height: auto;
+      margin: 14cqi auto 0;
+      width: 78%;
     }
-    .hero__caption {
-      display: none;
+    .hero__panel :global(picture img),
+    .hero__panel > :global(img) {
+      width: 100%;
+      height: auto;
     }
-    .hero__bottom {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: end;
-      gap: 4rem;
+    .hero__foot {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      max-width: none;
+      margin-top: -3rem;
+      padding: 1.25rem;
+      border-radius: calc(var(--radius) - 0.25rem);
+      margin-inline: 0.5rem;
+      margin-bottom: 0.5rem;
+      background: rgba(255, 255, 255, 0.92);
     }
+  }
+
+  /* ── Intro card ── */
+  .hero__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--white);
+  }
+  .hero__title {
+    font-size: clamp(1.9rem, 1.2rem + 1.9vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+  }
+  .hero__title em {
+    font-style: normal;
+    color: var(--orange-ink);
+  }
+  .hero__list {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.5rem;
+  }
+  .hero__list li {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .hero__list li::before {
+    content: '— ';
+    color: var(--orange-ink);
+  }
+  .hero__cv {
+    display: grid;
+    gap: 0.35rem;
+    justify-items: start;
+    padding: 1.25rem;
+    border-radius: calc(var(--radius) - 0.4rem);
+    background: var(--paper);
+  }
+  .hero__cv-name {
+    margin-top: 0.4rem;
+    font-weight: 700;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+  .hero__cv-role {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .hero__cv-btn,
+  .hero__cv-todo {
+    margin-block: 0.75rem 0.5rem;
+    font-size: 0.875rem;
   }
 </style>

@@ -1,224 +1,171 @@
 ---
-import { Image } from 'astro:assets';
-import crop from '../assets/portrait-crop.jpg';
-import { contact, person, isTodo } from '../data/site';
+import { Picture } from 'astro:assets';
+import Arrow from './Arrow.astro';
 import Todo from './Todo.astro';
+import cutout from '../assets/portrait-cut.png';
+import { contact, person, isTodo } from '../data/site';
 
 const email = isTodo(contact.email) ? undefined : contact.email;
 const phone = isTodo(contact.phone) ? undefined : contact.phone;
 ---
 
-<section class="contact theme-hot" id="contact" aria-labelledby="contact-title">
-  <div class="wrap contact__inner">
-    <div class="contact__top">
-      <p class="label" data-reveal><b>(08)</b> / Contact</p>
-      <p class="contact__avail" data-reveal><span aria-hidden="true"></span>{person.availability}</p>
-    </div>
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact__grid">
+    <div class="contact__card" data-reveal>
+      <h2 class="contact__title" id="contact-title">
+        Your next WordPress site starts with <span>one short message.</span>
+      </h2>
 
-    <h2 class="contact__title display" id="contact-title" data-reveal>
-      <span>Let’s build</span>
-      <span class="contact__row">
-        <span class="contact__avatar" aria-hidden="true">
-          <Image src={crop} alt="" widths={[160, 320]} sizes="12rem" loading="lazy" layout="none" />
-        </span>
-        <span class="serif">something</span>
-      </span>
-      <span class="contact__last">together.</span>
-    </h2>
-
-    <div class="contact__grid">
-      <div class="contact__block" data-reveal>
-        <p class="label">Email</p>
-        {
-          email ? (
-            <a class="contact__big" href={`mailto:${email}`}>
-              {email}
-            </a>
-          ) : (
-            <p class="contact__big">
-              <Todo value={contact.email} />
-            </p>
-          )
-        }
-      </div>
-      <div class="contact__block" data-reveal style="--d:1">
-        <p class="label">Phone</p>
-        {
-          phone ? (
-            <a class="contact__mid" href={`tel:${phone.replace(/\s+/g, '')}`}>
-              {phone}
-            </a>
-          ) : (
-            <p class="contact__mid">
-              <Todo value={contact.phone} />
-            </p>
-          )
-        }
-      </div>
-      <div class="contact__block" data-reveal style="--d:2">
-        <p class="label">Elsewhere</p>
-        <ul class="contact__links">
+      <div class="contact__bottom">
+        <div class="contact__actions">
           {
-            contact.links.map((l) =>
-              isTodo(l.href) ? (
-                <li>
-                  <span class="contact__link">
-                    {l.label} <Todo value={l.href} />
-                  </span>
-                </li>
-              ) : (
-                <li>
-                  <a class="contact__link" href={l.href} target="_blank" rel="noopener me">
-                    {l.label} ↗<span class="sr-only">(opens in a new tab)</span>
-                  </a>
-                </li>
-              ),
+            email ? (
+              <a class="btn" href={`mailto:${email}`}>
+                Write to me <span class="btn__dot"><Arrow /></span>
+              </a>
+            ) : (
+              <p>
+                <span class="label">Email</span>
+                <br />
+                <Todo value={contact.email} />
+              </p>
             )
           }
+          <p>
+            <span class="label">Phone</span>
+            <br />
+            {phone ? <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a> : <Todo value={contact.phone} />}
+          </p>
+        </div>
+
+        <ul class="contact__links" aria-label="Elsewhere">
+          {
+            contact.links.map((l) => (
+              <li>
+                {isTodo(l.href) ? (
+                  <span>
+                    {l.label}: <Todo value={l.href} />
+                  </span>
+                ) : (
+                  <a href={l.href} target="_blank" rel="noopener">
+                    {l.label} <Arrow size={12} />
+                    <span class="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
+              </li>
+            ))
+          }
         </ul>
+
+        <p class="status">{person.availability}</p>
       </div>
+    </div>
+
+    <div class="contact__panel" aria-hidden="true" data-reveal style="--d:1">
+      <Picture
+        src={cutout}
+        formats={['webp']}
+        fallbackFormat="png"
+        widths={[420, 640]}
+        sizes="(min-width: 900px) 30vw, 80vw"
+        alt=""
+        loading="lazy"
+      />
     </div>
   </div>
 </section>
 
-
-
 <style>
   .contact {
-    padding-block: var(--section-y) clamp(3rem, 6vw, 5rem);
-    border-radius: var(--radius) var(--radius) 0 0;
+    padding-block: var(--section-y) 0.75rem;
   }
-  .contact__inner {
-    display: grid;
-    gap: clamp(2rem, 5vw, 3.5rem);
-  }
-  .contact__top {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  .contact__avail {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    padding: 0.45rem 1rem;
-    border-radius: 999px;
-    background: var(--plum);
-    color: var(--cream);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .contact__avail span {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-radius: 50%;
-    background: #3ddc84;
-    box-shadow: 0 0 0 0 #3ddc8499;
-    animation: ping 2s ease-out infinite;
-  }
-  @keyframes ping {
-    70%,
-    100% {
-      box-shadow: 0 0 0 0.6rem #3ddc8400;
-    }
-  }
-
-  .contact__title {
-    display: grid;
-    font-size: clamp(4.5rem, 1rem + 15vw, 17rem);
-    line-height: 0.82;
-  }
-  .contact__row {
-    display: flex;
-    align-items: center;
-    gap: 0.12em;
-    padding-left: 0.3em;
-  }
-  .contact__row .serif {
-    font-size: 0.8em;
-    color: var(--cream);
-  }
-  .contact__avatar {
-    flex: none;
-    width: 0.75em;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    overflow: hidden;
-    box-shadow: 0 0 0 0.04em var(--plum);
-    transform: rotate(-6deg);
-  }
-  .contact__avatar :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 22%;
-  }
-  .contact__last {
-    justify-self: end;
-  }
-
   .contact__grid {
     display: grid;
-    gap: 2rem;
-    padding-top: 2rem;
-    border-top: 2px solid var(--plum);
+    gap: 0.75rem;
   }
   @media (min-width: 900px) {
     .contact__grid {
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.3fr 1fr;
     }
   }
-  .contact__block {
+  .contact__card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 3rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .contact__card .label {
+    color: var(--muted-dark);
+  }
+  .contact__title {
+    max-width: 14ch;
+    font-size: clamp(2.5rem, 1.4rem + 4vw, 5.25rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+  .contact__title span {
+    color: var(--orange);
+  }
+  .contact__bottom {
     display: grid;
-    gap: 0.6rem;
-    align-content: start;
+    gap: 1.5rem;
   }
-  .contact__big,
-  .contact__mid {
-    font-family: var(--font-display);
-    font-stretch: 75%;
-    font-weight: 800;
-    font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
-    line-height: 1;
-    text-transform: lowercase;
-    text-decoration: none;
-    word-break: break-word;
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1.25rem 2.5rem;
   }
-  .contact__mid {
-    font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
-  }
-  .contact__big :global(.todo),
-  .contact__mid :global(.todo),
-  .contact__link :global(.todo) {
-    font-size: 0.875rem;
-    text-transform: none;
+  .contact__actions a {
+    color: var(--paper);
   }
   .contact__links {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line-dark);
   }
-  .contact__link {
+  .contact__links a {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.65rem 1.1rem;
-    border-radius: 999px;
-    background: var(--plum);
-    color: var(--cream);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    gap: 0.35rem;
     font-weight: 600;
     text-decoration: none;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    transition: transform 0.3s var(--ease-out);
   }
-  a.contact__link:hover {
-    transform: translateY(-3px) rotate(-2deg);
+  .contact__links a:hover {
+    color: var(--orange);
   }
-
+  .contact__panel {
+    position: relative;
+    overflow: hidden;
+    min-height: 24rem;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(60% 55% at 55% 40%, rgba(255, 210, 160, 0.55), transparent 70%),
+      linear-gradient(160deg, var(--orange-2) 0%, var(--orange) 55%, #f4661c 100%);
+  }
+  .contact__panel :global(picture) {
+    position: absolute;
+    inset: 8% 0 0;
+    display: flex;
+    justify-content: center;
+  }
+  .contact__panel :global(img) {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: contain;
+    object-position: bottom;
+  }
+  @media (max-width: 899.98px) {
+    .contact__panel {
+      display: none;
+    }
+  }
 </style>

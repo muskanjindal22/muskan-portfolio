@@ -2,41 +2,23 @@
 import { process } from '../data/site';
 ---
 
-<section class="process section theme-dark-2" id="process" aria-labelledby="process-title">
+<section class="process section" id="process" aria-labelledby="process-title">
   <div class="wrap">
-    <div class="process__head">
-      <div>
-        <p class="label" data-reveal><b>(06)</b> / Process</p>
-        <h2 class="display h2" id="process-title" data-reveal>
-          How I <span class="serif grad-text">work</span>
-        </h2>
-      </div>
-      <div class="process__side" data-reveal>
-        <p>Development and customer success aren’t separate jobs to me. They’re one loop, from first call to long after launch.</p>
-        <ul class="process__legend" aria-label="Legend">
-          <li><i class="dot dot--dev"></i> Development</li>
-          <li><i class="dot dot--cs"></i> Customer success</li>
-        </ul>
-      </div>
+    <div class="section-head">
+      <h2 class="h2" id="process-title" data-reveal>From first call<br />to launch, and after</h2>
+      <p data-reveal style="--d:1">Development and customer success, side by side at every step.</p>
     </div>
 
-    <ol class="track">
+    <ol class="steps">
       {
-        process.map((p, i) => (
-          <li class="pstep" data-reveal style={`--d:${i % 3}`}>
-            <span class="pstep__num display" aria-hidden="true">
-              0{i + 1}
-            </span>
-            <span class="pstep__node" aria-hidden="true">
-              {(p.track === 'Development' || p.track === 'Both') && <i class="dot dot--dev" />}
-              {(p.track === 'Customer success' || p.track === 'Both') && <i class="dot dot--cs" />}
-            </span>
-            <h3 class="pstep__title">
-              <span class="sr-only">Step {i + 1}: </span>
-              {p.step}
-            </h3>
-            <p class="pstep__track">{p.track === 'Both' ? 'Development & customer success' : p.track}</p>
-            <p class="pstep__body">{p.body}</p>
+        process.map((s, i) => (
+          <li class={`step step--${i}`} data-reveal style={`--d:${i % 3}`}>
+            <div class="step__top label">
+              <span>{String(i + 1).padStart(2, '0')}</span>
+              <span>{s.track}</span>
+            </div>
+            <h3 class="step__name">{s.step}</h3>
+            <p class="step__body">{s.body}</p>
           </li>
         ))
       }
@@ -45,136 +27,58 @@ import { process } from '../data/site';
 </section>
 
 <style>
-  .process__head {
+  .steps {
     display: grid;
-    gap: 2rem;
-    margin-bottom: clamp(3rem, 7vw, 5rem);
+    gap: 0.75rem;
   }
-  .process__head h2 {
-    margin-top: 1rem;
-  }
-  @media (min-width: 900px) {
-    .process__head {
-      grid-template-columns: 1fr 24rem;
-      align-items: end;
+  @media (min-width: 700px) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
-  .process__side {
-    display: grid;
-    gap: 1rem;
-    color: var(--muted);
+  @media (min-width: 1100px) {
+    .steps {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
-  .process__legend {
+  .step {
     display: flex;
-    gap: 1.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-height: 16rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-radius: var(--radius);
+    background: var(--white);
   }
-  .process__legend li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-  .dot {
-    display: inline-block;
-    width: 0.7rem;
-    height: 0.7rem;
-    border-radius: 50%;
-  }
-  .dot--dev {
-    background: var(--tangerine);
-  }
-  .dot--cs {
-    background: var(--magenta);
-  }
-
-  .track {
-    display: grid;
-    gap: 0;
-  }
-  .pstep {
-    position: relative;
-    display: grid;
-    gap: 0.5rem;
-    align-content: start;
-    padding: 1.75rem 0 1.75rem 4.5rem;
-    border-top: 1px solid var(--line);
-  }
-  .pstep__num {
-    position: absolute;
-    left: 0;
-    top: 1.5rem;
-    font-size: 3rem;
-    color: transparent;
-    -webkit-text-stroke: 1.25px var(--cream);
-    transition: color 0.4s;
-  }
-  .pstep:hover .pstep__num {
-    color: var(--magenta);
-    -webkit-text-stroke-color: var(--magenta);
-  }
-  .pstep__node {
+  .step__top {
     display: flex;
-    gap: 0.3rem;
+    justify-content: space-between;
+    margin-bottom: auto;
+    padding-bottom: 2.5rem;
   }
-  .pstep__title {
-    font-family: var(--font-display);
-    font-stretch: 70%;
-    font-weight: 800;
-    font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  .step__name {
+    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem);
+    font-weight: 600;
     line-height: 1;
-    text-transform: uppercase;
+    letter-spacing: -0.04em;
   }
-  .pstep__track {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .step__body {
     color: var(--muted);
+    max-width: 36ch;
   }
-  .pstep__body {
-    color: var(--muted);
-    max-width: 30rem;
+  .step--0 {
+    background: var(--ink);
+    color: var(--paper);
   }
-
-  /* Desktop: a horizontal line of six stops, numbers above, a rail through the nodes. */
-  @media (min-width: 1024px) {
-    .track {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 1.5rem;
-      position: relative;
-    }
-    .track::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 5.4rem;
-      height: 2px;
-      background: var(--grad);
-    }
-    .pstep {
-      padding: 0;
-      border: 0;
-    }
-    .pstep__num {
-      position: static;
-      font-size: 4rem;
-    }
-    .pstep__node {
-      position: relative;
-      z-index: 1;
-      margin-block: 0.4rem 0.75rem;
-      padding: 0.35rem;
-      width: max-content;
-      border-radius: 999px;
-      background: var(--plum-2);
-      box-shadow: inset 0 0 0 1px var(--line);
-    }
-    .pstep__body {
-      font-size: 0.9375rem;
-    }
+  .step--0 .label,
+  .step--0 .step__body {
+    color: var(--muted-dark);
+  }
+  .step--2 {
+    background: var(--orange);
+  }
+  .step--2 .label,
+  .step--2 .step__body {
+    color: var(--ink);
   }
 </style>

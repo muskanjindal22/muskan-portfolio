@@ -1,171 +1,305 @@
 ---
 import { Image } from 'astro:assets';
-import wide from '../assets/portrait.jpg';
-import { about, person, career, siteTypes } from '../data/site';
+import Arrow from './Arrow.astro';
+import Todo from './Todo.astro';
+import photo from '../assets/portrait-crop.jpg';
+import { person, about, career, earlier, education, skills, siteTypes, contact, isTodo, type Maybe } from '../data/site';
+
+const [first, ...rest] = about.lead.split(', and ');
+const rows = [
+  ...[...career].reverse().map((c, i) => ({
+    when: i === 0 ? 'Now' : 'Before',
+    title: c.role,
+    org: person.employer,
+    period: c.period as Maybe<string>,
+    note: c.note,
+  })),
+  ...earlier.map((e) => ({ when: 'Earlier', title: e.role, org: e.org, period: e.period, note: '' })),
+  { when: 'Education', title: education.degree, org: education.school, period: education.score, note: '' },
+];
 ---
 
-<section class="about section theme-cream" id="about" aria-labelledby="about-title">
+<section class="about section" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    <p class="label" data-reveal><b>(01)</b> / About</p>
-
-    <h2 class="about__title display h2" id="about-title" data-reveal>
-      Hi, I’m <span class="serif">Muskan.</span>
-    </h2>
-
     <div class="about__grid">
-      <figure class="about__fig" data-reveal>
-        <div class="about__frame">
-          <Image
-            src={wide}
-            alt={person.portraitAlt}
-            widths={[640, 960, 1280, 1600]}
-            sizes="(min-width: 900px) 55vw, 100vw"
-            loading="lazy"
-            decoding="async"
-            layout="none"
-          />
-        </div>
-        <figcaption class="label">
-          <span>{person.name}</span><span>{person.employer}</span>
-        </figcaption>
+      <figure class="about__photo" data-reveal>
+        <Image
+          src={photo}
+          alt={person.portraitAlt}
+          widths={[400, 640, 880]}
+          sizes="(min-width: 900px) 34vw, 92vw"
+          loading="lazy"
+        />
+        <figcaption class="chip">{person.location}</figcaption>
       </figure>
 
       <div class="about__text">
-        <p class="about__lead" data-reveal>{about.lead}</p>
-        {about.paragraphs.map((p, i) => <p class="about__p" data-reveal style={`--d:${i}`}>{p}</p>)}
-
+        <p class="label" data-reveal>About me</p>
+        <h2 class="about__lead" id="about-title" data-reveal>
+          I’m {person.firstName}. <span>{first}, and {rest.join(', and ')}</span>
+        </h2>
+        <div class="about__copy">
+          {about.paragraphs.slice(1).map((p) => <p data-reveal>{p}</p>)}
+        </div>
         <div class="about__types" data-reveal>
-          <p class="label">Sites I build</p>
+          <p class="label">Sites I’ve worked on</p>
           <ul>
-            {siteTypes.map((t) => <li>{t}</li>)}
+            {siteTypes.map((t) => <li class="chip">{t}</li>)}
           </ul>
         </div>
       </div>
     </div>
 
-    <ol class="about__chain" data-reveal aria-label="Career at Seahawk Media in three roles">
-      {
-        career.map((c) => (
-          <li>
-            <span class="about__yr display">{c.start}</span>
-            <span>{c.role}</span>
+    <!-- Résumé -->
+    <div class="resume" id="resume">
+      <div class="section-head">
+        <h2 class="h2" data-reveal>My résumé</h2>
+        <p data-reveal style="--d:1">The short version: experience, education and tools.</p>
+      </div>
+
+      <div class="resume__grid">
+        <div class="resume__card" data-reveal>
+          <p class="label">{person.name}</p>
+          <p class="resume__pitch">WordPress developer and Customer Success Manager, building and looking after websites end to end.</p>
+          <div class="resume__actions">
+            {
+              isTodo(contact.resume) ? (
+                <Todo value={contact.resume} />
+              ) : (
+                <a class="btn" href={contact.resume}>
+                  Download CV <span class="btn__dot"><Arrow /></span>
+                </a>
+              )
+            }
+          </div>
+          <p class="label resume__meta">{person.location} · {person.employer}</p>
+        </div>
+
+        <ol class="resume__list">
+          {
+            rows.map((r) => (
+              <li class="resume__row" data-reveal>
+                <span class="label">{r.when}</span>
+                <div>
+                  <h3>{r.title}</h3>
+                  <p class="resume__org">{r.org}</p>
+                  {r.note && <p class="resume__note">{r.note}</p>}
+                </div>
+                <span class="resume__period">
+                  <Todo value={r.period} />
+                </span>
+              </li>
+            ))
+          }
+          <li class="resume__row" data-reveal>
+            <span class="label">Certification</span>
+            <div>
+              <h3>{education.certifications.join(', ')}</h3>
+            </div>
+            <span />
           </li>
-        ))
-      }
-    </ol>
+          <li class="resume__row" data-reveal>
+            <span class="label">Languages</span>
+            <div>
+              <h3>{education.languages.map((l) => l.name).join(', ')}</h3>
+              <p class="resume__org">{education.languages.map((l) => `${l.name}: ${l.level}`).join(' · ')}</p>
+            </div>
+            <span />
+          </li>
+        </ol>
+      </div>
+
+      <div class="skills">
+        <p class="label" data-reveal>Skills &amp; tools</p>
+        <dl class="skills__list">
+          {
+            skills.map((g) => (
+              <div class="skills__row" data-reveal>
+                <dt>{g.group}</dt>
+                <dd>
+                  <ul>
+                    {g.items.map((it) => (
+                      <li class="chip">
+                        <Todo value={it} />
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
   </div>
 </section>
 
 <style>
-  .about {
-    padding-top: calc(var(--section-y) + 2rem);
-  }
-  .about__title {
-    margin-top: 1.25rem;
-  }
-  .about__title .serif {
-    color: var(--magenta-deep);
-  }
   .about__grid {
     display: grid;
-    gap: clamp(2.5rem, 5vw, 5rem);
-    margin-top: clamp(2.5rem, 5vw, 4rem);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
   }
   @media (min-width: 900px) {
     .about__grid {
-      grid-template-columns: 7fr 5fr;
-      align-items: start;
+      grid-template-columns: 0.8fr 1.2fr;
     }
   }
-  .about__frame {
+  .about__photo {
+    position: relative;
     overflow: hidden;
-    aspect-ratio: 5 / 4;
     border-radius: var(--radius);
+    max-width: 34rem;
   }
-  .about__frame :global(img) {
+  .about__photo :global(img) {
     width: 100%;
-    height: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: 62% 30%;
-    transition: transform 1.4s var(--ease-out);
   }
-  .about__fig:hover :global(img) {
-    transform: scale(1.04);
+  .about__photo figcaption {
+    position: absolute;
+    left: 1rem;
+    bottom: 1rem;
+    background: var(--white);
+    border-color: transparent;
   }
-  .about__fig figcaption {
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 0.9rem;
-  }
-
   .about__text {
     display: grid;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
   .about__lead {
-    font-family: var(--font-serif);
-    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.5rem);
-    font-style: italic;
-    font-weight: 300;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    text-wrap: balance;
+    font-size: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.045em;
   }
-  .about__p {
-    color: var(--fg-muted);
+  .about__lead span {
+    color: #8f8780;
   }
-  .about__types {
+  .about__copy {
     display: grid;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
+    gap: 1rem;
+    max-width: 58ch;
+    color: var(--muted);
   }
   .about__types ul {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
+    margin-top: 0.75rem;
   }
-  .about__types li {
-    padding: 0.3rem 0.85rem;
-    border-radius: 999px;
-    background: var(--plum);
-    color: var(--cream);
-    font-size: 0.875rem;
-    transition:
-      background-color 0.3s,
-      color 0.3s;
-  }
-  .about__types li:nth-child(3n + 2) {
-    background: var(--magenta);
-    color: var(--plum);
-  }
-  .about__types li:nth-child(3n + 3) {
-    background: var(--tangerine);
-    color: var(--plum);
+  .about__types .chip {
+    background: var(--white);
+    border-color: transparent;
   }
 
-  .about__chain {
-    display: grid;
-    gap: 1px;
-    margin-top: clamp(3rem, 6vw, 5rem);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--line);
+  .resume {
+    margin-top: var(--section-y);
   }
-  @media (min-width: 760px) {
-    .about__chain {
-      grid-template-columns: repeat(3, 1fr);
+  .resume__grid {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .resume__grid {
+      grid-template-columns: 0.75fr 1.25fr;
+    }
+    .resume__card {
+      position: sticky;
+      top: calc(var(--nav-h) + 1rem);
     }
   }
-  .about__chain li {
-    display: flex;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--cream-2);
+  .resume__card {
+    display: grid;
+    gap: 1.25rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .resume__card .label {
+    color: var(--muted-dark);
+  }
+  .resume__pitch {
+    font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.25rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .resume__actions {
+    margin-top: 1rem;
+  }
+  .resume__meta {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-dark);
+  }
+  .resume__list {
+    border-top: 1px solid var(--ink);
+  }
+  .resume__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.35rem 1.5rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 600px) {
+    .resume__row {
+      grid-template-columns: 7.5rem 1fr auto;
+      align-items: baseline;
+    }
+  }
+  .resume__row h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .resume__org,
+  .resume__note {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .resume__note {
+    margin-top: 0.25rem;
+  }
+  .resume__period {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .skills {
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+  .skills__list {
+    margin-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+  .skills__row {
+    display: grid;
+    gap: 0.75rem 1.5rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 700px) {
+    .skills__row {
+      grid-template-columns: 12rem 1fr;
+      align-items: center;
+    }
+  }
+  .skills__row dt {
     font-weight: 600;
   }
-  .about__yr {
-    font-size: clamp(2.5rem, 2rem + 2vw, 3.75rem);
-    color: var(--magenta-deep);
+  .skills__row ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  .skills__row .chip {
+    background: var(--white);
+    border-color: transparent;
   }
 </style>
