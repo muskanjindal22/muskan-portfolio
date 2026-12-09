@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Arrow from './Arrow.astro';
 import Todo from './Todo.astro';
 import photo from '../assets/portrait-crop.jpg';
+import { withBase } from '../lib/url';
 import { person, about, career, earlier, education, skills, siteTypes, contact, isTodo, type Maybe } from '../data/site';
 
 const [first, ...rest] = about.lead.split(', and ');
@@ -34,7 +35,7 @@ const rows = [
       </figure>
 
       <div class="about__text">
-        <p class="label" data-reveal>About me</p>
+        <p class="kicker" data-reveal>Meet Muskan</p>
         <h2 class="about__lead" id="about-title" data-reveal>
           I’m {person.firstName}. <span>{first}, and {rest.join(', and ')}</span>
         </h2>
@@ -52,9 +53,12 @@ const rows = [
 
     <!-- Résumé -->
     <div class="resume" id="resume">
-      <div class="section-head" data-type data-tag="get_template_part( 'resume' );">
-        <h2 class="h2" data-reveal>My résumé</h2>
-        <p data-reveal style="--d:1">The short version: experience, education and tools.</p>
+      <div class="section-head">
+        <div>
+          <p class="kicker" data-reveal>Résumé</p>
+          <h2 class="h2" data-reveal>The <span class="it">short</span> version.</h2>
+        </div>
+        <p data-reveal style="--d:1">Experience, education and tools. Download the full résumé as a PDF.</p>
       </div>
 
       <div class="resume__grid">
@@ -66,8 +70,8 @@ const rows = [
               isTodo(contact.resume) ? (
                 <Todo value={contact.resume} />
               ) : (
-                <a class="btn" href={contact.resume}>
-                  Download CV <span class="btn__dot"><Arrow /></span>
+                <a class="btn" href={withBase(contact.resume)} download>
+                  Download résumé (PDF) <span class="btn__dot"><Arrow /></span>
                 </a>
               )
             }
@@ -75,7 +79,7 @@ const rows = [
           <p class="label resume__meta">{person.location} · {person.employer}</p>
         </div>
 
-        <ol class="resume__list">
+        <ol class="resume__list" data-timeline>
           {
             rows.map((r) => (
               <li class="resume__row" data-reveal>
@@ -95,6 +99,20 @@ const rows = [
             <span class="label">Certification</span>
             <div>
               <h3>{education.certifications.join(', ')}</h3>
+            </div>
+            <span />
+          </li>
+          <li class="resume__row" data-reveal>
+            <span class="label">Training</span>
+            <div>
+              <h3>{education.training.join(' · ')}</h3>
+            </div>
+            <span />
+          </li>
+          <li class="resume__row" data-reveal>
+            <span class="label">Interests</span>
+            <div>
+              <h3>{education.interests.join(' · ')}</h3>
             </div>
             <span />
           </li>
@@ -148,8 +166,15 @@ const rows = [
   .about__photo {
     position: relative;
     overflow: hidden;
+    border: 8px solid var(--white);
     border-radius: var(--radius);
     max-width: 34rem;
+    box-shadow: 14px 14px 0 var(--lilac);
+    transform: rotate(-2deg);
+    transition: transform 0.6s var(--ease-out);
+  }
+  .about__photo:hover {
+    transform: rotate(0) scale(1.01);
   }
   .about__photo :global(img) {
     width: 100%;
@@ -175,7 +200,7 @@ const rows = [
     letter-spacing: -0.045em;
   }
   .about__lead span {
-    color: #8f8780;
+    color: #7a726c;
   }
   .about__copy {
     display: grid;
@@ -216,11 +241,11 @@ const rows = [
     gap: 1.25rem;
     padding: clamp(1.5rem, 3vw, 2.25rem);
     border-radius: var(--radius);
-    background: var(--ink);
-    color: var(--paper);
+    background: var(--violet);
+    color: var(--white);
   }
   .resume__card .label {
-    color: var(--muted-dark);
+    color: #e2dcff;
   }
   .resume__pitch {
     font-size: clamp(1.6rem, 1.1rem + 1.4vw, 2.25rem);
@@ -233,10 +258,48 @@ const rows = [
   }
   .resume__meta {
     padding-top: 1rem;
-    border-top: 1px solid var(--line-dark);
+    border-top: 1px solid rgba(255, 255, 255, 0.25);
   }
+  /* Timeline: a line that draws itself as you scroll, with a dot per row. */
   .resume__list {
-    border-top: 1px solid var(--ink);
+    --p: 1;
+    position: relative;
+    padding-left: 2rem;
+  }
+  .resume__list::before,
+  .resume__list::after {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 1.6rem;
+    bottom: 1.6rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--paper-2);
+  }
+  .resume__list::after {
+    background: linear-gradient(var(--violet), var(--orange));
+    transform: scaleY(var(--p));
+    transform-origin: top;
+  }
+  .resume__row {
+    position: relative;
+  }
+  .resume__row::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 1.55rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 3px solid var(--violet);
+    border-radius: 50%;
+    background: var(--paper);
+    z-index: 1;
+  }
+  .resume__row:first-child::before {
+    background: var(--orange);
+    border-color: var(--ink);
   }
   .resume__row {
     display: grid;
@@ -301,5 +364,30 @@ const rows = [
   .skills__row .chip {
     background: var(--white);
     border-color: transparent;
+    transition: transform 0.3s var(--ease-out), background-color 0.3s;
+  }
+  .skills__row .chip:hover {
+    transform: translateY(-3px) rotate(-2deg);
+    background: var(--butter);
   }
 </style>
+
+<script>
+  const tl = document.querySelector<HTMLElement>('[data-timeline]');
+  if (tl && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const r = tl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / r.height));
+      tl.style.setProperty('--p', p.toFixed(3));
+    };
+    addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    }, { passive: true });
+    update();
+  }
+</script>

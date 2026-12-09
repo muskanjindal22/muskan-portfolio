@@ -1,0 +1,55 @@
+---
+const items = ['WordPress', 'Elementor', 'WooCommerce', 'Gutenberg', 'Figma to WordPress', 'Divi', 'WPBakery', 'Avada', 'Responsive design', 'AI-assisted builds', 'Client success'];
+---
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee__track">
+    {[0, 1].map(() => items.map((t) => <span class="marquee__item">{t}<b>✦</b></span>))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    margin-block: 1rem;
+    padding-block: 1rem;
+    background: var(--violet);
+    color: var(--white);
+    transform: rotate(-1.5deg);
+    width: 104%;
+    margin-left: -2%;
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+  .marquee__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding-right: 1.5rem;
+    font-size: clamp(1.25rem, 1rem + 1vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .marquee__item:nth-child(3n + 2) {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+  }
+  .marquee__item b {
+    color: var(--sun);
+    font-size: 0.8em;
+  }
+  @keyframes marquee {
+    to { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee__track { animation: none; flex-wrap: wrap; width: auto; }
+  }
+</style>

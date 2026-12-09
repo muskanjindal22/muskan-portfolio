@@ -47,7 +47,7 @@ const columns = [
           <div class="stat" data-reveal style={`--d:${i}`}>
             <dt>{s.label}</dt>
             <dd>
-              {s.value}
+              <b data-count={s.value}>{s.value}</b>
               <span>{s.suffix}</span>
             </dd>
           </div>
@@ -131,16 +131,24 @@ const columns = [
     border-radius: var(--radius);
     background: var(--white);
   }
-  .stat:first-child {
-    background: var(--ink);
-    color: var(--paper);
+  .stat:nth-child(1) { background: var(--lilac); }
+  .stat:nth-child(2) { background: var(--butter); }
+  .stat:nth-child(3) { background: var(--mint); }
+  .stat:nth-child(4) { background: var(--peach); }
+  .stat {
+    transition: transform 0.4s var(--ease-out);
   }
-  .stat:first-child dt {
-    color: var(--muted-dark);
+  .stat:hover {
+    transform: translateY(-6px) rotate(-1deg);
+  }
+  .stat dd b {
+    font-weight: inherit;
+    font-variant-numeric: tabular-nums;
   }
   .stat dt {
     font-size: 0.875rem;
-    color: var(--muted);
+    font-weight: 600;
+    color: var(--ink);
   }
   .stat dd {
     font-size: clamp(3rem, 2rem + 3vw, 5rem);
@@ -149,11 +157,36 @@ const columns = [
     letter-spacing: -0.06em;
   }
   .stat dd span {
-    color: var(--orange);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--violet-ink);
   }
 </style>
 
 <script>
+  // Stats count up from 0 the first time they are seen.
+  const counts = document.querySelectorAll<HTMLElement>('[data-count]');
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const to = Number(el.dataset.count);
+        const t0 = performance.now();
+        const tick = (t: number) => {
+          const p = Math.min(1, (t - t0) / 1400);
+          el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(tick);
+      }
+    }, { threshold: 0.6 });
+    counts.forEach((c) => io.observe(c));
+  }
+
   // Scroll-linked word highlight for the intro statement.
   const el = document.querySelector<HTMLElement>('[data-words]');
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

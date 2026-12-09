@@ -1,17 +1,17 @@
 ---
 import Arrow from './Arrow.astro';
 import Todo from './Todo.astro';
+import Pixel from './Pixel.astro';
 import { contact, person, process, isTodo } from '../data/site';
 
 const email = isTodo(contact.email) ? undefined : contact.email;
-const phone = isTodo(contact.phone) ? undefined : contact.phone;
 ---
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap contact__grid">
     <div class="contact__card" data-reveal>
       <h2 class="contact__title" id="contact-title">
-        Your next WordPress site starts with <span>one short message.</span>
+        Let’s build <span class="it">something lovely.</span>
       </h2>
 
       <div class="contact__bottom">
@@ -29,11 +29,13 @@ const phone = isTodo(contact.phone) ? undefined : contact.phone;
               </p>
             )
           }
-          <p>
-            <span class="label">Phone</span>
-            <br />
-            {phone ? <a href={`tel:${phone.replace(/\s+/g, '')}`}>{phone}</a> : <Todo value={contact.phone} />}
-          </p>
+          {
+            email && (
+              <a class="contact__email" href={`mailto:${email}`}>
+                {email}
+              </a>
+            )
+          }
         </div>
 
         <ul class="contact__links" aria-label="Elsewhere">
@@ -60,6 +62,7 @@ const phone = isTodo(contact.phone) ? undefined : contact.phone;
     </div>
 
     <div class="contact__panel" aria-hidden="true" data-reveal style="--d:1">
+      <div class="contact__pixel"><p class="contact__bubble">Psst… she replies fast.</p><Pixel size={92} wave /></div>
       <div class="launch">
         <div class="launch__bar"><i></i><i></i><i></i><span>~/your-next-site</span></div>
         <div class="launch__body">
@@ -119,6 +122,34 @@ const phone = isTodo(contact.phone) ? undefined : contact.phone;
   }
   .contact__title span {
     color: var(--orange);
+    letter-spacing: -0.02em;
+  }
+  .contact__email {
+    font-size: clamp(1.1rem, 0.9rem + 1vw, 1.6rem);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
+    word-break: break-all;
+  }
+  .contact__pixel {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    display: flex;
+    align-items: start;
+    gap: 0.5rem;
+  }
+  .contact__bubble {
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.8rem;
+    border: 2px solid var(--ink);
+    border-radius: 1rem 1rem 0.2rem 1rem;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
   .contact__bottom {
     display: grid;
@@ -151,6 +182,9 @@ const phone = isTodo(contact.phone) ? undefined : contact.phone;
     color: var(--orange);
   }
   .contact__panel {
+    position: relative;
+    min-height: 26rem;
+    padding-top: 7rem !important;
     display: grid;
     place-items: center;
     padding: clamp(1.25rem, 3vw, 2.5rem);

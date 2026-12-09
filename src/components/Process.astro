@@ -1,24 +1,59 @@
 ---
 import { process } from '../data/site';
+
+const colours = ['var(--lilac)', 'var(--butter)', 'var(--peach)', 'var(--mint)', 'var(--sky)', 'var(--lilac)'];
+const filters = [
+  { key: 'all', label: 'All' },
+  { key: 'Development', label: 'Development' },
+  { key: 'Customer success', label: 'Customer success' },
+];
 ---
 
 <section class="process section" id="process" aria-labelledby="process-title">
   <div class="wrap">
-    <div class="section-head" data-type data-tag="get_template_part( 'process' );">
-      <h2 class="h2" id="process-title" data-reveal>From first call<br />to launch, and after</h2>
-      <p data-reveal style="--d:1">Development and customer success, side by side at every step.</p>
+    <div class="process__head">
+      <div>
+        <p class="kicker">How I work</p>
+        <h2 class="h2" id="process-title">Six steps, <span class="it">one happy client.</span></h2>
+      </div>
+      <div class="process__meter" aria-live="polite">
+        <div class="process__bar"><span data-meter-bar></span></div>
+        <p><b data-meter>0</b> of {process.length} steps explored</p>
+      </div>
     </div>
 
-    <ol class="steps">
+    <div class="process__filters" role="group" aria-label="Filter steps">
+      {
+        filters.map((f, i) => (
+          <button type="button" class="process__filter" aria-pressed={i === 0 ? 'true' : 'false'} data-filter={f.key}>
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+
+    <ol class="steps" data-steps>
       {
         process.map((s, i) => (
-          <li class={`step step--${i}`} data-reveal style={`--d:${i % 3}`}>
-            <div class="step__top label">
-              <span>{String(i + 1).padStart(2, '0')}</span>
-              <span>{s.track}</span>
+          <li class="step" data-track={s.track} style={`--c:${colours[i]}`}>
+            <div class="step__inner">
+              <div class="step__face step__front">
+                <div class="step__top">
+                  <span class="step__num it">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="step__track">{s.track === 'Both' ? 'Dev + client' : s.track}</span>
+                </div>
+                <h3 class="step__name">{s.step}</h3>
+              </div>
+              <div class="step__face step__back">
+                <p>{s.body}</p>
+              </div>
             </div>
-            <h3 class="step__name">{s.step}</h3>
-            <p class="step__body">{s.body}</p>
+            <button type="button" class="step__flip" aria-pressed="false" data-flip>
+              <span class="step__flip-show">See how</span>
+              <span class="step__flip-hide">Back</span>
+              <span aria-hidden="true">↻</span>
+              <span class="sr-only">: {s.step}</span>
+            </button>
           </li>
         ))
       }
@@ -27,58 +62,191 @@ import { process } from '../data/site';
 </section>
 
 <style>
+  .process__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+  }
+  .process__meter {
+    min-width: 14rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .process__bar {
+    height: 0.4rem;
+    margin-bottom: 0.5rem;
+    border-radius: 999px;
+    background: var(--paper-2);
+    overflow: hidden;
+  }
+  .process__bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: var(--violet);
+    transition: width 0.6s var(--ease-out);
+  }
+  .process__meter b {
+    color: var(--ink);
+  }
+  .process__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block: 2rem 1.5rem;
+  }
+  .process__filter {
+    padding: 0.5rem 1.1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .process__filter[aria-pressed='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
   .steps {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.9rem;
   }
-  @media (min-width: 700px) {
-    .steps {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  @media (min-width: 640px) {
+    .steps { grid-template-columns: repeat(2, 1fr); }
   }
-  @media (min-width: 1100px) {
-    .steps {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  @media (min-width: 1024px) {
+    .steps { grid-template-columns: repeat(3, 1fr); }
   }
   .step {
+    position: relative;
+    min-height: 15rem;
+    perspective: 1200px;
+    transition: opacity 0.4s, transform 0.4s var(--ease-out);
+  }
+  .step.is-dim {
+    opacity: 0.25;
+    transform: scale(0.97);
+  }
+  .step__inner {
+    position: relative;
+    height: 100%;
+    min-height: inherit;
+    transform-style: preserve-3d;
+    transition: transform 0.7s var(--ease-out);
+  }
+  .step.is-flipped .step__inner {
+    transform: rotateY(180deg);
+  }
+  .step__face {
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    min-height: 16rem;
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    padding: 1.4rem 1.4rem 4.2rem;
     border-radius: var(--radius);
-    background: var(--white);
+    background: var(--c);
+    backface-visibility: hidden;
+  }
+  .step__back {
+    transform: rotateY(180deg);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 1.0625rem;
+    line-height: 1.5;
   }
   .step__top {
     display: flex;
     justify-content: space-between;
-    margin-bottom: auto;
-    padding-bottom: 2.5rem;
+    align-items: start;
+  }
+  .step__num {
+    font-size: 3.25rem;
+    line-height: 1;
+  }
+  .step__track {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 0.75rem;
+    font-weight: 600;
   }
   .step__name {
-    font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.25rem);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: -0.04em;
+    margin-top: auto;
+    font-size: clamp(1.4rem, 1.1rem + 0.8vw, 1.75rem);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
   }
-  .step__body {
-    color: var(--muted);
-    max-width: 36ch;
-  }
-  .step--0 {
+  .step__flip {
+    position: absolute;
+    left: 1.4rem;
+    bottom: 1.2rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
     background: var(--ink);
     color: var(--paper);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
   }
-  .step--0 .label,
-  .step--0 .step__body {
-    color: var(--muted-dark);
-  }
-  .step--2 {
+  .step.is-flipped .step__flip {
     background: var(--orange);
-  }
-  .step--2 .label,
-  .step--2 .step__body {
     color: var(--ink);
   }
+  .step__flip-hide,
+  .step.is-flipped .step__flip-show {
+    display: none;
+  }
+  .step.is-flipped .step__flip-hide {
+    display: inline;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step__inner { transition: none; }
+  }
 </style>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-steps]');
+  if (list) {
+    const seen = new Set<Element>();
+    const meter = document.querySelector<HTMLElement>('[data-meter]')!;
+    const bar = document.querySelector<HTMLElement>('[data-meter-bar]')!;
+    const total = list.children.length;
+
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-flip]');
+      if (!btn) return;
+      const card = btn.closest('.step')!;
+      const on = card.classList.toggle('is-flipped');
+      btn.setAttribute('aria-pressed', String(on));
+      if (on && !seen.has(card)) {
+        seen.add(card);
+        meter.textContent = String(seen.size);
+        bar.style.width = `${(seen.size / total) * 100}%`;
+      }
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach((f, _, all) => {
+      f.addEventListener('click', () => {
+        all.forEach((b) => b.setAttribute('aria-pressed', String(b === f)));
+        const key = f.dataset.filter!;
+        list.querySelectorAll<HTMLElement>('.step').forEach((s) => {
+          const t = s.dataset.track!;
+          s.classList.toggle('is-dim', key !== 'all' && t !== key && t !== 'Both');
+        });
+      });
+    });
+  }
+</script>

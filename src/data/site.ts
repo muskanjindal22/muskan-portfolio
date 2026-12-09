@@ -62,11 +62,11 @@ export const contact: {
   resume: Maybe<string>;
   links: { label: string; href: Maybe<string> }[];
 } = {
-  email: todo('Add your email address'),
+  email: 'muskanjindal3330@gmail.com',
   phone: todo('Add your phone number (optional)'),
-  resume: todo('Add a link to your résumé PDF'),
+  resume: 'muskan-jindal-resume.pdf',
   links: [
-    { label: 'LinkedIn', href: todo('Add your LinkedIn profile URL') },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/muskan-jindal-649743138/' },
     { label: 'GitHub', href: 'https://github.com/muskanjindal22' },
   ],
 };
@@ -205,7 +205,7 @@ export const career = [
 
 export const earlier: { role: string; org: string; period: Maybe<string> }[] = [
   { role: 'Frontend Developer Intern', org: 'Widhya', period: 'Aug–Oct 2020' },
-  { role: 'WordPress Developer', org: 'Project Lakshya (NGO)', period: todo('Dates') },
+  { role: 'WordPress Developer', org: 'Project Lakshya (NGO website), Mumbai', period: 'Mar 2021–Present' },
 ];
 
 export const education = {
@@ -213,6 +213,8 @@ export const education = {
   school: 'Shri Shankaracharya Institute of Professional Management and Technology, Raipur',
   score: '74.2%',
   certifications: ['Core Java and Bootstrap (INNOLATE)'],
+  training: ['Core Java with MySQL', 'Bootstrap with HTML and CSS'],
+  interests: ['Travelling', 'Music', 'Movies', 'Diary writing', 'Volunteer work'],
   languages: [
     { name: 'English', level: 'Full professional' },
     { name: 'Hindi', level: 'Native' },

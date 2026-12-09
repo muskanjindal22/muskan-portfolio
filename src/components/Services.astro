@@ -4,8 +4,11 @@ import { services, capabilities } from '../data/site';
 
 <section class="services section" id="services" aria-labelledby="services-title">
   <div class="wrap">
-    <div class="section-head" data-type data-tag="get_template_part( 'services' );">
-      <h2 class="h2" id="services-title" data-reveal>Things I do well</h2>
+    <div class="section-head">
+      <div>
+        <p class="kicker" data-reveal>Services</p>
+        <h2 class="h2" id="services-title" data-reveal>Things I do <span class="it">well.</span></h2>
+      </div>
       <p data-reveal style="--d:1">From the first build to looking after the client long after launch.</p>
     </div>
 
@@ -69,9 +72,31 @@ import { services, capabilities } from '../data/site';
       color 0.3s,
       transform 0.5s var(--ease-out);
   }
+  .svc__row {
+    position: relative;
+    isolation: isolate;
+  }
+  .svc__row::before {
+    content: '';
+    position: absolute;
+    inset: 0.4rem -1rem;
+    z-index: -1;
+    border-radius: var(--radius);
+    background: var(--row, var(--lilac));
+    transform: scaleY(0);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .svc__row:nth-child(2) { --row: var(--butter); }
+  .svc__row:nth-child(3) { --row: var(--mint); }
+  .svc__row:nth-child(4) { --row: var(--peach); }
+  .svc__row:hover::before {
+    transform: scaleY(1);
+  }
   .svc__row:hover .svc__name {
-    color: var(--orange-ink);
-    transform: translateX(0.4rem);
+    transform: translateX(0.6rem);
+  }
+  .svc__row:hover .chip {
+    background: var(--white);
   }
   .svc__detail p {
     color: var(--muted);
@@ -104,8 +129,16 @@ import { services, capabilities } from '../data/site';
   }
   .caps__item {
     padding: 1.5rem;
+    border: 2px solid var(--ink);
     border-radius: var(--radius);
     background: var(--white);
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.3s var(--ease-out), box-shadow 0.3s, background-color 0.3s;
+  }
+  .caps__item:hover {
+    transform: translate(-3px, -3px) rotate(-1deg);
+    box-shadow: 7px 7px 0 var(--ink);
+    background: var(--sky);
   }
   .caps__item h3 {
     font-size: 1.0625rem;

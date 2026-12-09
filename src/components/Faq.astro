@@ -1,50 +1,55 @@
 ---
-import { Image } from 'astro:assets';
-import avatar from '../assets/portrait-crop.jpg';
-import { faqs } from '../data/site';
+import Pixel from './Pixel.astro';
+import { faqs, contact, isTodo } from '../data/site';
+
+const email = isTodo(contact.email) ? '' : contact.email;
 ---
 
 <section class="faq section" id="faq" aria-labelledby="faq-title">
   <div class="wrap faq__grid">
     <div class="faq__aside">
-      <h2 class="h2" id="faq-title" data-reveal>Questions, answered</h2>
-      <div class="faq__card" data-reveal>
-        <Image src={avatar} alt="" width={96} height={96} widths={[96, 192]} sizes="48px" class="faq__avatar" />
-        <div>
-          <p>Still deciding? Write a few lines about your project and I’ll reply with an honest answer.</p>
-          <a class="link" href="#contact">Write to me</a>
-        </div>
-      </div>
+      <p class="kicker">Ask Pixel</p>
+      <h2 class="h2" id="faq-title">Got a question? <span class="it">Ask the bot.</span></h2>
+      <p class="faq__sub">
+        Pixel knows the answers to the questions clients ask me most. Tap one, or type your own.
+      </p>
+      <details class="faq__all">
+        <summary>Prefer to read them all?</summary>
+        <dl>
+          {
+            faqs.map((f) => (
+              <div>
+                <dt>{f.q}</dt>
+                <dd>{f.a}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </details>
     </div>
 
-    <div class="accordion" data-accordion>
-      {
-        faqs.map((f, i) => {
-          const id = `faq-${i + 1}`;
-          return (
-            <div class="acc" data-reveal>
-              <h3 class="acc__heading">
-                <button
-                  class="acc__btn"
-                  type="button"
-                  id={`${id}-btn`}
-                  aria-expanded="true"
-                  aria-controls={`${id}-panel`}
-                  data-acc-btn
-                >
-                  <span class="acc__q">{f.q}</span>
-                  <span class="acc__icon" aria-hidden="true" />
-                </button>
-              </h3>
-              <div class="acc__panel" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`} data-acc-panel>
-                <div class="acc__inner">
-                  <p>{f.a}</p>
-                </div>
-              </div>
-            </div>
-          );
-        })
-      }
+    <div class="chat" data-chat data-faqs={JSON.stringify(faqs)} data-email={email}>
+      <div class="chat__head">
+        <span class="chat__avatar"><Pixel size={40} /></span>
+        <div>
+          <p class="chat__name">Pixel</p>
+          <p class="chat__status">Muskan’s helper bot · answers instantly</p>
+        </div>
+      </div>
+
+      <div class="chat__log" data-log role="log" aria-live="polite" aria-label="Conversation with Pixel">
+        <p class="msg msg--bot">Hi! I’m Pixel 👋 Ask me anything about Muskan’s work, tools or how to hire her.</p>
+      </div>
+
+      <div class="chat__chips" data-chips>
+        {faqs.map((f, i) => <button type="button" class="chat__chip" data-i={i}>{f.q}</button>)}
+      </div>
+
+      <form class="chat__form" data-form>
+        <label class="sr-only" for="chat-input">Ask Pixel a question</label>
+        <input id="chat-input" name="q" type="text" autocomplete="off" placeholder="Ask about WordPress, tools, hiring…" />
+        <button type="submit" class="chat__send">Send</button>
+      </form>
     </div>
   </div>
 </section>
@@ -52,170 +57,265 @@ import { faqs } from '../data/site';
 <style>
   .faq__grid {
     display: grid;
-    gap: clamp(2rem, 5vw, 5rem);
+    gap: 2.5rem;
+    align-items: start;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .faq__grid {
-      grid-template-columns: 5fr 7fr;
-      align-items: start;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 4rem;
     }
     .faq__aside {
       position: sticky;
-      top: calc(var(--nav-h) + 1.5rem);
+      top: calc(var(--nav-h) + 2rem);
     }
   }
-  .faq__aside {
-    display: grid;
-    gap: 2rem;
-    justify-items: start;
+  .faq__sub {
+    margin-top: 1.25rem;
+    max-width: 28rem;
+    color: var(--muted);
   }
-  .faq__card {
-    display: flex;
+  .faq__all {
+    margin-top: 2rem;
+    max-width: 32rem;
+  }
+  .faq__all summary {
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .faq__all dl {
+    display: grid;
     gap: 1rem;
-    align-items: flex-start;
-    max-width: 24rem;
-    padding: 1rem;
+    margin-top: 1rem;
+  }
+  .faq__all dt {
+    font-weight: 700;
+  }
+  .faq__all dd {
+    color: var(--muted);
+  }
+
+  .chat {
+    display: flex;
+    flex-direction: column;
     border-radius: var(--radius);
     background: var(--white);
-    font-size: 0.9375rem;
+    box-shadow: 0 30px 60px -30px rgba(22, 20, 18, 0.35);
+    overflow: hidden;
   }
-  .faq__card p {
-    margin-bottom: 0.5rem;
+  .chat__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    background: var(--lilac);
   }
-  .faq__avatar {
-    flex: none;
+  .chat__avatar {
+    display: grid;
+    place-items: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 0.75rem;
-    object-fit: cover;
-    object-position: 50% 20%;
-  }
-
-  .accordion {
-    border-top: 1px solid var(--ink);
-  }
-  .acc {
-    border-bottom: 1px solid var(--line);
-  }
-  .acc__heading {
-    font: inherit;
-  }
-  .acc__btn {
-    display: grid;
-    grid-template-columns: 1fr 2rem;
-    align-items: center;
-    gap: 1rem;
-    width: 100%;
-    padding: 1.35rem 0;
-    border: 0;
-    background: none;
-    text-align: left;
-    cursor: pointer;
-  }
-  .acc__btn:focus-visible {
-    outline-offset: -3px;
-  }
-  .acc__q {
-    font-weight: 600;
-    font-size: clamp(1.05rem, 0.95rem + 0.45vw, 1.3rem);
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-  }
-  .acc__icon {
-    position: relative;
-    width: 2rem;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px var(--line);
+    border-radius: 1rem;
     background: var(--white);
-    transition:
-      background-color 0.3s,
-      transform 0.5s var(--ease-out);
   }
-  .acc__icon::before,
-  .acc__icon::after {
-    content: '';
-    position: absolute;
-    inset: 50% 30%;
-    height: 1.5px;
-    margin-top: -0.75px;
-    background: currentColor;
-    transition: transform 0.5s var(--ease-out);
+  .chat__name {
+    font-weight: 700;
   }
-  .acc__icon::after {
-    transform: rotate(90deg);
-  }
-  .acc__btn[aria-expanded='true'] .acc__icon {
-    background: var(--orange);
-    box-shadow: none;
-    transform: rotate(180deg);
-  }
-  .acc__btn[aria-expanded='true'] .acc__icon::after {
-    transform: rotate(0deg);
-  }
-
-  /* Smooth height: animate grid row 0fr → 1fr (no JS measuring). */
-  .acc__panel {
-    display: grid;
-    grid-template-rows: 1fr; /* open by default without JS */
-    transition:
-      grid-template-rows 0.5s var(--ease-out),
-      visibility 0s linear 0s;
-  }
-  :global(.js) .acc__panel {
-    grid-template-rows: 0fr;
-    visibility: hidden; /* keeps collapsed content out of tab order & AT */
-    transition:
-      grid-template-rows 0.5s var(--ease-out),
-      visibility 0s linear 0.5s;
-  }
-  :global(.js) .acc__panel.is-open {
-    grid-template-rows: 1fr;
-    visibility: visible;
-    transition:
-      grid-template-rows 0.5s var(--ease-out),
-      visibility 0s;
-  }
-  .acc__inner {
-    overflow: hidden;
-    min-height: 0;
-  }
-  .acc__inner p {
-    padding: 0 3rem 1.5rem 0;
-    max-width: 44rem;
+  .chat__status {
+    font-size: 0.8125rem;
     color: var(--muted);
+  }
+  .chat__status::before {
+    content: '';
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-right: 0.4rem;
+    border-radius: 50%;
+    background: var(--green);
+  }
+  .chat__log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    height: 22rem;
+    padding: 1.25rem;
+    overflow-y: auto;
+  }
+  .chat__log :global(.msg) {
+    max-width: 85%;
+    padding: 0.7rem 1rem;
+    border-radius: 1.1rem;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    animation: msg-in 0.35s var(--ease-out);
+  }
+  @keyframes msg-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  }
+  .chat__log :global(.msg--bot) {
+    align-self: flex-start;
+    background: var(--paper);
+    border-bottom-left-radius: 0.3rem;
+  }
+  .chat__log :global(.msg--me) {
+    align-self: flex-end;
+    background: var(--violet);
+    color: var(--white);
+    border-bottom-right-radius: 0.3rem;
+  }
+  .chat__log :global(.msg a) {
+    font-weight: 600;
+  }
+  .chat__log :global(.typing) {
+    display: inline-flex;
+    gap: 0.25rem;
+  }
+  .chat__log :global(.typing i) {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: dot 1s infinite;
+  }
+  .chat__log :global(.typing i:nth-child(2)) { animation-delay: 0.15s; }
+  .chat__log :global(.typing i:nth-child(3)) { animation-delay: 0.3s; }
+  @keyframes dot {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+  .chat__chips {
+    display: flex;
+    gap: 0.4rem;
+    padding: 0 1.25rem 0.9rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .chat__chip {
+    flex: none;
+    padding: 0.45rem 0.85rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--white);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .chat__chip:hover {
+    border-color: var(--violet);
+    background: var(--lilac);
+  }
+  .chat__form {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.9rem 1.25rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .chat__form input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.75rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    font: inherit;
+    font-size: 0.9375rem;
+  }
+  .chat__form input:focus-visible {
+    outline: 3px solid var(--violet);
+    outline-offset: 1px;
+  }
+  .chat__send {
+    padding: 0 1.3rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 600;
+    cursor: pointer;
   }
 </style>
 
 <script>
-  // WAI-ARIA accordion: buttons toggle their panel; ↑/↓/Home/End move between headers.
-  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
-    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-acc-btn]'));
-    // JS is running: collapse all panels (they render open without JS).
-    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  const chat = document.querySelector<HTMLElement>('[data-chat]');
+  if (chat) {
+    const faqs: { q: string; a: string }[] = JSON.parse(chat.dataset.faqs!);
+    const email = chat.dataset.email;
+    const log = chat.querySelector<HTMLElement>('[data-log]')!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let busy = false;
 
-    root.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-acc-btn]');
-      if (!btn) return;
-      const open = btn.getAttribute('aria-expanded') !== 'true';
-      btn.setAttribute('aria-expanded', String(open));
-      document.getElementById(btn.getAttribute('aria-controls')!)?.classList.toggle('is-open', open);
-    });
+    const add = (who: 'bot' | 'me', node: string | Node[]) => {
+      const p = document.createElement('p');
+      p.className = `msg msg--${who}`;
+      if (typeof node === 'string') p.textContent = node;
+      else p.append(...node);
+      log.append(p);
+      log.scrollTop = log.scrollHeight;
+      return p;
+    };
 
-    root.addEventListener('keydown', (e) => {
-      const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-      if (i < 0) return;
-      const map: Record<string, number> = {
-        ArrowDown: (i + 1) % buttons.length,
-        ArrowUp: (i - 1 + buttons.length) % buttons.length,
-        Home: 0,
-        End: buttons.length - 1,
-      };
-      const next = map[e.key];
-      if (next !== undefined) {
-        e.preventDefault();
-        buttons[next]!.focus();
-      }
+    const stop = new Set(
+      'a an the is are do does you your i me my can how what which who to of and or in on for with it this that be have use'.split(' '),
+    );
+    const words = (s: string) => s.toLowerCase().match(/[a-z]+/g)?.filter((w) => !stop.has(w) && w.length > 2) ?? [];
+    const find = (text: string) => {
+      const w = words(text);
+      let best = -1;
+      let bestScore = 0;
+      faqs.forEach((f, i) => {
+        const q = words(f.q);
+        const a = words(f.a);
+        // Words in the question count double.
+        const score = w.reduce((n, x) => n + (q.some((y) => y.startsWith(x) || x.startsWith(y)) ? 2 : 0) + (a.includes(x) ? 1 : 0), 0);
+        if (score > bestScore) {
+          bestScore = score;
+          best = i;
+        }
+      });
+      return bestScore >= 1 ? best : -1;
+    };
+
+    const reply = (text: string) => {
+      if (busy) return;
+      busy = true;
+      add('me', text);
+      const dots = document.createElement('span');
+      dots.className = 'typing';
+      dots.setAttribute('aria-label', 'Pixel is typing');
+      dots.innerHTML = '<i></i><i></i><i></i>';
+      const typing = add('bot', [dots]);
+      setTimeout(
+        () => {
+          typing.remove();
+          const i = find(text);
+          if (i >= 0) add('bot', faqs[i].a);
+          else if (email) {
+            const a = document.createElement('a');
+            a.href = `mailto:${email}`;
+            a.textContent = email;
+            add('bot', [document.createTextNode('I’m only a small bot, so I don’t know that one yet. Muskan does: '), a]);
+          } else add('bot', 'I’m only a small bot, so I don’t know that one. Try one of the questions below.');
+          busy = false;
+        },
+        reduce ? 0 : 750,
+      );
+    };
+
+    chat.querySelector('[data-chips]')!.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.chat__chip');
+      if (b) reply(faqs[Number(b.dataset.i)].q);
     });
-  });
+    chat.querySelector<HTMLFormElement>('[data-form]')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = (e.target as HTMLFormElement).elements.namedItem('q') as HTMLInputElement;
+      const v = input.value.trim();
+      if (v) reply(v);
+      input.value = '';
+    });
+  }
 </script>
