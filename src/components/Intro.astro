@@ -50,7 +50,7 @@ const columns = [
           <div class="stat" data-reveal style={`--d:${i}`}>
             <dt>{s.label}</dt>
             <dd>
-              {s.value}
+              <span class="stat__n" data-count={s.value}>{s.value}</span>
               <span>{s.suffix}</span>
             </dd>
           </div>
@@ -85,6 +85,9 @@ const columns = [
     background: var(--white);
     border-color: transparent;
   }
+  .intro__platforms .chip { transition: rotate 0.3s cubic-bezier(0.34, 1.8, 0.5, 1), translate 0.3s, background 0.2s; cursor: default; }
+  .intro__platforms .chip:nth-child(odd):hover { rotate: -6deg; translate: 0 -3px; }
+  .intro__platforms .chip:nth-child(even):hover { rotate: 6deg; translate: 0 -3px; }
   .intro__platforms .chip::before {
     content: '';
     width: 0.45rem;
@@ -168,7 +171,34 @@ const columns = [
     line-height: 0.9;
     letter-spacing: -0.06em;
   }
-  .stat dd span {
+  .stat dd span:not(.stat__n) {
     color: var(--orange);
   }
 </style>
+
+<script>
+  // Stat numbers count up the first time they scroll into view.
+  const nums = document.querySelectorAll<HTMLElement>('[data-count]');
+  if (nums.length && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (!en.isIntersecting) return;
+          io.unobserve(en.target);
+          const el = en.target as HTMLElement;
+          const end = Number(el.dataset.count);
+          const t0 = performance.now();
+          const tick = (t: number) => {
+            const k = Math.min(1, (t - t0) / 1400);
+            el.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3))));
+            if (k < 1) requestAnimationFrame(tick);
+          };
+          el.textContent = '0';
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.6 },
+    );
+    nums.forEach((n) => io.observe(n));
+  }
+</script>

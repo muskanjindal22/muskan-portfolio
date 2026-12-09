@@ -30,7 +30,9 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     <span class="hero__tag hero__tag--open" aria-hidden="true">&lt;h1&gt;</span>
     <h1 class="hero__name" id="hero-title">
       <span class="sr-only">{person.name}, WordPress developer and Customer Success Manager</span>
-      <span aria-hidden="true">{person.firstName.toUpperCase()}</span>
+      <span aria-hidden="true" class="hero__letters" data-letters>
+        {person.firstName.toUpperCase().split('').map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}
+      </span>
     </h1>
     <span class="hero__tag hero__tag--close" aria-hidden="true">&lt;/h1&gt;</span>
 
@@ -46,6 +48,21 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
       fetchpriority="high"
     />
     <div class="hero__shade" aria-hidden="true"></div>
+
+    <div class="hero__doodle" aria-hidden="true">
+      <span>that’s me!</span>
+      <svg viewBox="0 0 120 80" fill="none">
+        <path d="M110 8C84 6 60 18 50 38S30 66 12 66" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+        <path d="M24 56 10 67l16 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="hero__stickers" data-stickers>
+      <span class="sticker sticker--round" style="--x:7%;--y:44%;--r:-12deg">{stat('Years of experience').value}+ yrs<small>of WordPress</small></span>
+      <span class="sticker sticker--ink" style="--x:74%;--y:62%;--r:8deg">&lt;/&gt; + AI</span>
+      <span class="sticker sticker--star" style="--x:80%;--y:36%;--r:14deg">✦ pixel<br />perfect</span>
+      <span class="hero__hint">psst, drag the stickers</span>
+    </div>
 
     <div class="hero__foot">
       <p class="hero__kicker">WordPress developer &amp; customer success</p>
@@ -388,6 +405,118 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     .hero__panel :global(picture), .hero__photo { height: 78%; translate: -48% 0; }
     .hero__kicker { font-size: 0.6875rem; letter-spacing: 0.1em; }
   }
+  /* ── Playful bits ── */
+  .hero__letters { display: inline-flex; justify-content: center; }
+  .hero__letters span {
+    display: inline-block;
+    translate: 0 var(--lift, 0px);
+    transition: translate 0.35s cubic-bezier(0.34, 1.8, 0.5, 1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__letters span { animation: drop 0.9s cubic-bezier(0.34, 1.5, 0.5, 1) backwards calc(var(--i) * 0.07s + 0.1s); }
+    @keyframes drop {
+      from { transform: translateY(-120%) rotate(-8deg); opacity: 0; }
+      to { transform: none; opacity: 1; }
+    }
+  }
+
+  .hero__doodle {
+    position: absolute;
+    z-index: 2;
+    top: 47%;
+    left: 63%;
+    display: grid;
+    justify-items: end;
+    color: #fff8f0;
+    pointer-events: none;
+    rotate: -6deg;
+  }
+  .hero__doodle span {
+    font: italic 400 clamp(1.4rem, 3.2cqi, 2.2rem)/1 var(--font-serif);
+    margin-right: -0.5rem;
+  }
+  .hero__doodle svg { width: clamp(4.5rem, 9cqi, 7rem); margin-right: 1.5rem; }
+  .hero__doodle path { stroke-dasharray: 220; stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero__doodle path { animation: draw 1.1s ease-out 1s backwards; }
+    .hero__doodle span { animation: pop 0.6s cubic-bezier(0.34, 1.8, 0.5, 1) 0.8s backwards; }
+    @keyframes draw { from { stroke-dashoffset: 220; } }
+    @keyframes pop { from { scale: 0; } }
+  }
+
+  .hero__stickers { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .sticker {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    rotate: var(--r);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    pointer-events: auto;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    box-shadow: 0 10px 24px rgba(90, 30, 0, 0.25);
+    transition: scale 0.25s cubic-bezier(0.34, 1.8, 0.5, 1), box-shadow 0.25s;
+  }
+  .sticker:hover { scale: 1.08; }
+  .sticker.is-drag { cursor: grabbing; scale: 1.12; box-shadow: 0 18px 34px rgba(90, 30, 0, 0.35); }
+  @media (prefers-reduced-motion: no-preference) {
+    .sticker { animation: bob 4s ease-in-out infinite alternate; }
+    .sticker:nth-child(2) { animation-delay: -1.3s; }
+    .sticker:nth-child(3) { animation-delay: -2.6s; }
+    .sticker.is-drag, .sticker.is-moved { animation: none; }
+    @keyframes bob { to { transform: translateY(-8px); } }
+  }
+  .sticker--round {
+    width: clamp(5.5rem, 11cqi, 7.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff8f0;
+    color: #14110f;
+    border: 2px dashed var(--orange);
+    outline: 5px solid #fff8f0;
+    font-size: clamp(1.1rem, 2.4cqi, 1.6rem);
+    line-height: 1;
+    align-content: center;
+  }
+  .sticker--round small { display: block; margin-top: 0.2rem; font: 500 0.625rem var(--font-mono); text-transform: uppercase; letter-spacing: 0.04em; }
+  .sticker--ink {
+    padding: 0.6rem 1rem;
+    border-radius: 999px;
+    background: #14110f;
+    color: #fff8f0;
+    font: 600 clamp(0.85rem, 1.6cqi, 1rem) var(--font-mono);
+  }
+  .sticker--star {
+    width: clamp(5.5rem, 10cqi, 7rem);
+    aspect-ratio: 1;
+    background: #ffd23f;
+    color: #14110f;
+    clip-path: polygon(50% 0, 61% 12%, 77% 6%, 80% 22%, 96% 26%, 89% 41%, 100% 54%, 86% 63%, 89% 80%, 72% 80%, 63% 95%, 50% 86%, 37% 95%, 28% 80%, 11% 80%, 14% 63%, 0 54%, 11% 41%, 4% 26%, 20% 22%, 23% 6%, 39% 12%);
+    font-size: clamp(0.75rem, 1.5cqi, 0.95rem);
+    line-height: 1.05;
+    box-shadow: none;
+    filter: drop-shadow(0 8px 14px rgba(90, 30, 0, 0.25));
+  }
+  .hero__hint {
+    position: absolute;
+    top: clamp(1.4rem, 3.2cqi, 2.1rem);
+    right: clamp(1.25rem, 3cqi, 2rem);
+    font: 500 0.6875rem var(--font-mono);
+    color: rgba(255, 248, 240, 0.75);
+  }
+  @media (max-width: 640px) {
+    .sticker--star, .hero__hint { display: none; }
+    .sticker--round { --x: 5% !important; --y: 30% !important; }
+    .sticker--ink { --x: 60% !important; --y: 55% !important; }
+    .hero__doodle { top: 38%; left: 60%; }
+  }
+  .hero__btn:hover .hero__btn-dot, .hero__dl:hover .hero__btn-dot { rotate: 45deg; }
+  .hero__btn-dot { transition: rotate 0.35s cubic-bezier(0.34, 1.8, 0.5, 1); }
 </style>
 
 <script>
@@ -399,6 +528,7 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
         btn.textContent = 'Copied!';
         btn.classList.add('is-done');
         if (status) status.textContent = 'Email address copied';
+        burst(btn);
       } catch {
         btn.textContent = 'Press Ctrl+C';
       }
@@ -407,5 +537,66 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
         btn.classList.remove('is-done');
       }, 2000);
     });
+  });
+  // Confetti burst when the email is copied.
+  const burst = (from: HTMLElement) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = from.getBoundingClientRect();
+    const colors = ['#ff7a2f', '#ffd23f', '#14110f', '#ff9147'];
+    for (let i = 0; i < 22; i++) {
+      const bit = document.createElement('span');
+      const size = 5 + Math.random() * 6;
+      Object.assign(bit.style, {
+        position: 'fixed', left: `${r.left + r.width / 2}px`, top: `${r.top + r.height / 2}px`,
+        width: `${size}px`, height: `${size * (Math.random() > 0.5 ? 1 : 0.4)}px`,
+        background: colors[i % colors.length], borderRadius: Math.random() > 0.5 ? '50%' : '2px',
+        pointerEvents: 'none', zIndex: '200',
+      });
+      document.body.append(bit);
+      const a = Math.random() * Math.PI * 2;
+      const d = 50 + Math.random() * 80;
+      bit.animate(
+        [
+          { transform: 'translate(-50%, -50%)', opacity: 1 },
+          { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 60}px)) rotate(${Math.random() * 540}deg)`, opacity: 0 },
+        ],
+        { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)' },
+      ).onfinish = () => bit.remove();
+    }
+  };
+
+  // Giant letters lift as the pointer passes over them.
+  const panel = document.querySelector<HTMLElement>('.hero__panel');
+  const letters = Array.from(document.querySelectorAll<HTMLElement>('[data-letters] span'));
+  if (panel && letters.length && matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+    panel.addEventListener('pointermove', (e) => {
+      letters.forEach((l) => {
+        const b = l.getBoundingClientRect();
+        const dist = Math.abs(e.clientX - (b.left + b.width / 2));
+        const near = e.clientY < b.bottom + 80;
+        l.style.setProperty('--lift', near ? `${-Math.max(0, 1 - dist / 220) * 28}px` : '0px');
+      });
+    });
+    panel.addEventListener('pointerleave', () => letters.forEach((l) => l.style.setProperty('--lift', '0px')));
+  }
+
+  // Draggable stickers.
+  document.querySelectorAll<HTMLElement>('[data-stickers] .sticker').forEach((st) => {
+    let sx = 0, sy = 0, ox = 0, oy = 0;
+    st.addEventListener('pointerdown', (e) => {
+      st.setPointerCapture(e.pointerId);
+      st.classList.add('is-drag', 'is-moved');
+      sx = e.clientX - ox;
+      sy = e.clientY - oy;
+    });
+    st.addEventListener('pointermove', (e) => {
+      if (!st.classList.contains('is-drag')) return;
+      ox = e.clientX - sx;
+      oy = e.clientY - sy;
+      st.style.transform = `translate(${ox}px, ${oy}px)`;
+    });
+    const drop = () => st.classList.remove('is-drag');
+    st.addEventListener('pointerup', drop);
+    st.addEventListener('pointercancel', drop);
   });
 </script>
