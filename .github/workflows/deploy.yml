@@ -24,6 +24,9 @@ jobs:
         uses: withastro/action@v4
         with:
           node-version: 22
+        env:
+          SITE_URL: https://muskanjindal22.github.io
+          BASE_PATH: /muskan-portfolio
 
   deploy:
     needs: build

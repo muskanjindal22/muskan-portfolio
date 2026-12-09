@@ -4,7 +4,7 @@ Personal portfolio for **Muskan Jindal**: WordPress Developer, Customer Success 
 
 Built with [Astro](https://astro.build) (TypeScript strict) and plain CSS. No UI framework, and only a few lines of vanilla JS (mobile menu, FAQ accordion, scroll reveals).
 
-Live: https://muskanjindal22.github.io/muskan-portfolio/
+Live: https://muskan-portfolio.space.fast/ (Spacefast builds `main` automatically; pull requests get a preview)
 
 ## Run locally
 
@@ -31,7 +31,7 @@ anything still to fill in. Placeholders show on the page with a dashed outline u
 Pushing to `main` runs `.github/workflows/deploy.yml` (`withastro/action`) and publishes to GitHub Pages.
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-`site` and `base` are set in `astro.config.mjs` for `https://muskanjindal22.github.io/muskan-portfolio/`.
+`site` and `base` in `astro.config.mjs` default to the Spacefast domain root. The GitHub Pages workflow sets `SITE_URL` and `BASE_PATH` for `https://muskanjindal22.github.io/muskan-portfolio/`.
 
 ## Structure
 
