@@ -181,6 +181,17 @@ button {
   gap: 1rem 2rem;
   margin-bottom: clamp(2rem, 4vw, 3.5rem);
 }
+.section-head[data-tag]::before {
+  content: attr(data-tag);
+  content: attr(data-tag) / '';
+  flex-basis: 100%;
+  width: fit-content;
+  margin-bottom: -0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--orange-ink);
+  white-space: nowrap;
+}
 .section-head p {
   max-width: 26rem;
   color: var(--muted);
@@ -297,6 +308,23 @@ button {
   opacity: 0.85;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+/* ─── Typed text: code tags and URL bars type themselves in when seen ──── */
+.js [data-type]:not([data-tag]) > *,
+.js [data-type][data-tag]::before {
+  clip-path: inset(0 100% 0 0);
+}
+.js [data-type].is-typed:not([data-tag]) > *,
+.js [data-type][data-tag].is-typed::before {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 0.9s steps(24, end);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js [data-type]:not([data-tag]) > *,
+  .js [data-type][data-tag]::before {
+    clip-path: none !important;
+  }
 }
 
 /* ─── Scroll reveal (progressive enhancement; JS adds .js to <html>) ──── */

@@ -78,13 +78,13 @@ const jsonLd = {
     <slot />
     <script>
       // Scroll reveal: progressive enhancement. Without JS (or with reduced motion) content is simply visible.
-      const els = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      const els = document.querySelectorAll<HTMLElement>('[data-reveal], [data-type]');
       if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const io = new IntersectionObserver(
           (entries) => {
             for (const e of entries) {
               if (e.isIntersecting) {
-                e.target.classList.add('is-in');
+                e.target.classList.add('is-in', 'is-typed');
                 io.unobserve(e.target);
               }
             }
@@ -93,7 +93,7 @@ const jsonLd = {
         );
         els.forEach((el) => io.observe(el));
       } else {
-        els.forEach((el) => el.classList.add('is-in'));
+        els.forEach((el) => el.classList.add('is-in', 'is-typed'));
       }
     </script>
   </body>

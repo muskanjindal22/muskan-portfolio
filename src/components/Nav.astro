@@ -16,7 +16,7 @@ const links = [
   <div class="nav__bar">
     <a class="nav__brand" href="#top" aria-label={`${person.name}, back to top`}>
       <Image src={avatar} alt="" width={64} height={64} widths={[64, 128]} sizes="32px" class="nav__avatar" loading="eager" />
-      <span>{person.firstName}</span>
+      <span class="nav__code">&lt;{person.firstName.toLowerCase()} /&gt;</span>
     </a>
 
     <nav class="nav__pill" aria-label="Main">
@@ -75,6 +75,15 @@ const links = [
     letter-spacing: -0.02em;
     text-decoration: none;
     transition: background-color 0.3s, box-shadow 0.3s;
+  }
+  .nav__code {
+    font-family: var(--font-mono);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .nav__brand:hover .nav__code {
+    color: var(--orange-ink);
   }
   .nav__avatar {
     width: 2rem;
