@@ -1,0 +1,219 @@
+---
+import { faqs } from '../data/site';
+---
+
+<section class="faq section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq__grid">
+    <div class="faq__aside">
+      <p class="eyebrow" data-reveal><span>(07)</span><span>FAQ</span></p>
+      <h2 class="display h2" id="faq-title" data-reveal>
+        Questions, <em>answered</em>
+      </h2>
+      <p class="faq__hint" data-reveal>
+        Something else on your mind? <a href="#contact">Ask me directly.</a>
+      </p>
+    </div>
+
+    <div class="accordion" data-accordion>
+      {
+        faqs.map((f, i) => {
+          const id = `faq-${i + 1}`;
+          return (
+            <div class="acc" data-reveal>
+              <h3 class="acc__heading">
+                <button
+                  class="acc__btn"
+                  type="button"
+                  id={`${id}-btn`}
+                  aria-expanded="true"
+                  aria-controls={`${id}-panel`}
+                  data-acc-btn
+                >
+                  <span class="acc__num" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <span class="acc__q">{f.q}</span>
+                  <span class="acc__icon" aria-hidden="true" />
+                </button>
+              </h3>
+              <div class="acc__panel" id={`${id}-panel`} role="region" aria-labelledby={`${id}-btn`} data-acc-panel>
+                <div class="acc__inner">
+                  <p>{f.a}</p>
+                </div>
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__grid {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+  @media (min-width: 900px) {
+    .faq__grid {
+      grid-template-columns: 5fr 7fr;
+      align-items: start;
+    }
+    .faq__aside {
+      position: sticky;
+      top: 7rem;
+    }
+  }
+  .faq__aside {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .faq__hint {
+    color: var(--ink-soft);
+  }
+  .faq__hint a {
+    color: var(--accent-deep);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
+  }
+
+  .accordion {
+    border-top: 1px solid var(--ink);
+  }
+  .acc {
+    border-bottom: 1px solid var(--ink);
+  }
+  .acc__heading {
+    font: inherit;
+  }
+  .acc__btn {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr 2.25rem;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    padding: 1.5rem 0.25rem;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .acc__btn:focus-visible {
+    outline-offset: -3px;
+  }
+  .acc__num {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--accent-deep);
+  }
+  .acc__q {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    line-height: 1.2;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .acc__btn:hover .acc__q {
+    transform: translateX(0.4rem);
+  }
+  .acc__icon {
+    position: relative;
+    width: 2.25rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transition:
+      background-color 0.4s var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+  .acc__icon::before,
+  .acc__icon::after {
+    content: '';
+    position: absolute;
+    inset: 50% 30%;
+    height: 1.5px;
+    margin-top: -0.75px;
+    background: currentColor;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .acc__icon::after {
+    transform: rotate(90deg);
+  }
+  .acc__btn[aria-expanded='true'] .acc__icon {
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(180deg);
+  }
+  .acc__btn[aria-expanded='true'] .acc__icon::after {
+    transform: rotate(0deg);
+  }
+
+  /* Smooth height: animate grid row 0fr → 1fr (no JS measuring). */
+  .acc__panel {
+    display: grid;
+    grid-template-rows: 1fr; /* open by default without JS */
+    transition:
+      grid-template-rows 0.55s var(--ease-out),
+      visibility 0s linear 0s;
+  }
+  :global(.js) .acc__panel {
+    grid-template-rows: 0fr;
+    visibility: hidden; /* keeps collapsed content out of tab order & AT */
+    transition:
+      grid-template-rows 0.55s var(--ease-out),
+      visibility 0s linear 0.55s;
+  }
+  :global(.js) .acc__panel.is-open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows 0.55s var(--ease-out),
+      visibility 0s;
+  }
+  .acc__inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+  .acc__inner p {
+    padding: 0 3.25rem 1.75rem 3.5rem;
+    max-width: 44rem;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 599.98px) {
+    .acc__inner p {
+      padding-inline: 0.25rem;
+    }
+  }
+</style>
+
+<script>
+  // WAI-ARIA accordion: buttons toggle their panel; ↑/↓/Home/End move between headers.
+  document.querySelectorAll<HTMLElement>('[data-accordion]').forEach((root) => {
+    const buttons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-acc-btn]'));
+    // JS is running: collapse all panels (they render open without JS).
+    buttons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-acc-btn]');
+      if (!btn) return;
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(open));
+      document.getElementById(btn.getAttribute('aria-controls')!)?.classList.toggle('is-open', open);
+    });
+
+    root.addEventListener('keydown', (e) => {
+      const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
+      if (i < 0) return;
+      const map: Record<string, number> = {
+        ArrowDown: (i + 1) % buttons.length,
+        ArrowUp: (i - 1 + buttons.length) % buttons.length,
+        Home: 0,
+        End: buttons.length - 1,
+      };
+      const next = map[e.key];
+      if (next !== undefined) {
+        e.preventDefault();
+        buttons[next]!.focus();
+      }
+    });
+  });
+</script>

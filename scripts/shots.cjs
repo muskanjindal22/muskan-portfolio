@@ -5,7 +5,7 @@ const { spawn } = require('node:child_process');
 const out = process.argv[2] ?? 'shots';
 const full = process.argv[3] === 'full';
 const srv = spawn('npx', ['astro', 'preview', '--port', '4329'], { stdio: 'ignore' });
-await new Promise((r) => setTimeout(r, 2500));
+await new Promise((r) => setTimeout(r, 5000));
 const b = await chromium.launch();
 for (const [n, w, h] of [['desktop', 1440, 900], ['tablet', 820, 1180], ['mobile', 390, 844]]) {
   const p = await b.newPage({ viewport: { width: w, height: h } });

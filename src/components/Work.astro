@@ -86,19 +86,21 @@ import Todo from './Todo.astro';
     .work__grid {
       grid-template-columns: repeat(12, 1fr);
     }
+    .work__grid {
+      align-items: start;
+    }
     .proj--1 {
-      grid-column: 1 / span 8;
+      grid-area: 1 / 1 / 2 / 9;
     }
     .proj--2 {
-      grid-column: 9 / span 4;
-      margin-top: 12rem;
+      grid-area: 1 / 9 / 3 / 13;
+      margin-top: 10rem;
     }
     .proj--3 {
-      grid-column: 2 / span 5;
+      grid-area: 2 / 2 / 3 / 7;
     }
     .proj--4 {
-      grid-column: 7 / span 6;
-      margin-top: -6rem;
+      grid-area: 3 / 6 / 4 / 13;
     }
     .proj--2 .proj__media {
       aspect-ratio: 3 / 4;
