@@ -15,7 +15,7 @@ interface Props {
 const { title = seo.title, description = seo.description } = Astro.props;
 
 const canonical = absolute('/', Astro.site);
-const ogImage = absolute('images/og-portrait.jpg', Astro.site);
+const ogImage = absolute('images/og-image.jpg', Astro.site);
 
 const sameAs = contact.links
   .map((l) => l.href)
@@ -61,7 +61,7 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={person.portraitAlt} />
+    <meta property="og:image:alt" content={`${person.name}, WordPress developer: portfolio preview`} />
     <meta property="profile:first_name" content={person.firstName} />
     <meta property="profile:last_name" content={person.lastName} />
     <meta name="twitter:card" content="summary_large_image" />

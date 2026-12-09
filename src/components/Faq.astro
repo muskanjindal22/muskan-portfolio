@@ -39,6 +39,9 @@ const email = isTodo(contact.email) ? '' : contact.email;
 
       <div class="chat__log" data-log role="log" aria-live="polite" aria-label="Conversation with Pixel">
         <p class="msg msg--bot">Hi! I’m Pixel 👋 Ask me anything about Muskan’s work, tools or how to hire her.</p>
+        <p class="msg msg--me">{faqs[0].q}</p>
+        <p class="msg msg--bot">{faqs[0].a}</p>
+        <p class="msg msg--bot">Your turn! Tap a question below or type your own ↓</p>
       </div>
 
       <div class="chat__chips" data-chips>

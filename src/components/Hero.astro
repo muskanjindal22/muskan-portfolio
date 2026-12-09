@@ -1,14 +1,13 @@
 ---
-import { Picture } from 'astro:assets';
 import Arrow from './Arrow.astro';
 import Pixel from './Pixel.astro';
-import cutout from '../assets/portrait-cut.png';
+import SiteBuild from './SiteBuild.astro';
 import { person, contact, stats, isTodo } from '../data/site';
-import { heroWidths, heroSizes } from '../lib/hero';
 import { withBase } from '../lib/url';
 
 const s = Object.fromEntries(stats.map((x) => [x.label, `${x.value}${x.suffix}`]));
 const resume = isTodo(contact.resume) ? undefined : withBase(contact.resume);
+const email = isTodo(contact.email) ? undefined : contact.email;
 const stickers = [
   { text: 'WordPress', cls: 's1' },
   { text: 'Elementor', cls: 's2' },
@@ -40,6 +39,17 @@ const stickers = [
       }
     </div>
 
+    {
+      email && (
+        <p class="hero__mail">
+          <span class="hero__mail-ico" aria-hidden="true">✉</span>
+          <a href={`mailto:${email}`}>{email}</a>
+          <button type="button" class="hero__copybtn" data-copy={email}>Copy</button>
+          <span class="sr-only" aria-live="polite" data-copy-status></span>
+        </p>
+      )
+    }
+
     <ul class="hero__checks" aria-label="At a glance">
       <li><span aria-hidden="true">✓</span> {s['Years of experience']} years</li>
       <li><span aria-hidden="true">✓</span> {s['Projects handled']} projects</li>
@@ -52,17 +62,7 @@ const stickers = [
     <div class="hero__disc" aria-hidden="true"></div>
     <div class="hero__orbit" aria-hidden="true"></div>
 
-    <Picture
-      src={cutout}
-      formats={['webp']}
-      fallbackFormat="webp"
-      widths={heroWidths}
-      sizes={heroSizes}
-      alt={person.portraitAlt}
-      class="hero__photo"
-      loading="eager"
-      fetchpriority="high"
-    />
+    <SiteBuild />
 
     <ul class="hero__stickers" aria-hidden="true">
       {stickers.map((st) => <li class={`sticker ${st.cls}`}>{st.text}</li>)}
@@ -73,7 +73,7 @@ const stickers = [
     </div>
 
     <div class="hero__pixel" aria-hidden="true">
-      <p class="bubble">Hi! I’m Pixel, Muskan’s helper bot.</p>
+      <p class="bubble">Watch me build! 👀</p>
       <Pixel size={86} wave />
     </div>
   </div>
@@ -174,6 +174,43 @@ const stickers = [
     background: var(--ink);
     color: var(--paper);
   }
+  .hero__mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    font-weight: 600;
+  }
+  .hero__mail-ico {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--sun);
+    font-size: 0.9rem;
+  }
+  .hero__mail a {
+    text-decoration: underline;
+    text-decoration-color: var(--orange);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+  .hero__mail a:hover { color: var(--violet-ink); }
+  .hero__copybtn {
+    padding: 0.25rem 0.7rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--white);
+    font: 600 0.75rem var(--font-mono);
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  .hero__copybtn:hover { background: var(--butter); }
+  .hero__copybtn.is-done { background: var(--mint); }
+
   .hero__checks {
     display: flex;
     flex-wrap: wrap;
@@ -247,23 +284,6 @@ const stickers = [
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
-  .hero__photo,
-  .hero__art :global(picture) {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    height: 96%;
-    width: auto;
-    max-width: none;
-    translate: -46% 0;
-  }
-  .hero__art :global(picture img),
-  .hero__art > :global(img) {
-    height: 100%;
-    width: auto;
-    max-width: none;
-    filter: drop-shadow(0 20px 30px rgba(120, 40, 0, 0.25));
-  }
 
   .sticker {
     position: absolute;
@@ -280,10 +300,10 @@ const stickers = [
     transform: translate(calc(var(--mx) * var(--k) * 1px), calc(var(--my) * var(--k) * 1px)) rotate(var(--r));
     transition: transform 0.6s var(--ease-out);
   }
-  .s1 { --k: 18; --r: -6deg; top: 20%; left: 0; background: var(--sky); }
-  .s2 { --k: 26; --r: 5deg; top: 38%; right: -2%; background: var(--lilac); animation-delay: -1.5s; }
-  .s3 { --k: 14; --r: -3deg; bottom: 24%; right: 0; background: var(--mint); animation-delay: -3s; }
-  .s4 { --k: 22; --r: 4deg; top: 6%; left: 24%; background: var(--butter); animation-delay: -2s; }
+  .s1 { --k: 18; --r: -6deg; top: 5%; left: 2%; background: var(--sky); }
+  .s2 { --k: 26; --r: 5deg; top: 44%; right: -4%; background: var(--lilac); animation-delay: -1.5s; }
+  .s3 { --k: 14; --r: -3deg; bottom: 6%; right: 4%; background: var(--mint); animation-delay: -3s; }
+  .s4 { --k: 22; --r: 4deg; top: 3%; right: 26%; background: var(--butter); animation-delay: -2s; }
   @keyframes bob {
     50% { translate: 0 -10px; }
   }
@@ -291,8 +311,8 @@ const stickers = [
   .hero__code {
     position: absolute;
     z-index: 2;
-    left: -2%;
-    bottom: 34%;
+    left: 30%;
+    bottom: 5%;
     padding: 0.6rem 0.85rem;
     border-radius: 0.8rem;
     background: var(--ink);
@@ -347,7 +367,7 @@ const stickers = [
   @media (max-width: 639.98px) {
     .hero { padding-top: calc(var(--nav-h) + 1rem); }
     .bubble { display: none; }
-    .hero__code { bottom: 40%; }
+    .hero__code { left: 26%; bottom: 3%; }
   }
   @media (prefers-reduced-motion: reduce) {
     .hero__scribble path { stroke-dashoffset: 0; animation: none; }
@@ -356,6 +376,22 @@ const stickers = [
 </style>
 
 <script>
+  // Copy-email buttons (any element with data-copy on the page).
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        btn.textContent = 'Copied!';
+        btn.classList.add('is-done');
+        if (status) status.textContent = 'Email address copied';
+      } catch {
+        btn.textContent = 'Press Ctrl+C';
+      }
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('is-done'); }, 2000);
+    });
+  });
+
   // Gentle mouse parallax on the hero art (fine pointers only, motion allowed).
   const art = document.querySelector<HTMLElement>('[data-parallax]');
   if (art && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

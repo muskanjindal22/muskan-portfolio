@@ -18,7 +18,7 @@
 
   /* Sidebar */
   aside { background: var(--violet); color: #fff; padding: 12mm 8mm 10mm 10mm; display: flex; flex-direction: column; gap: 6mm; position: relative; }
-  .photo { width: 38mm; height: 38mm; border-radius: 50%; border: 3px solid #fff; box-shadow: 5px 5px 0 var(--orange); object-fit: cover; }
+  .photo { width: 30mm; height: 30mm; border-radius: 50%; border: 3px solid #fff; box-shadow: 5px 5px 0 var(--orange); background: var(--orange); color: #161412; display: grid; place-items: center; font-weight: 800; font-size: 34pt; letter-spacing: -.06em; }
   aside h3 { font-size: 7.6pt; letter-spacing: .14em; text-transform: uppercase; color: #e2dcff; margin-bottom: 2mm; font-weight: 700; }
   aside ul { list-style: none; display: grid; gap: 1.4mm; }
   aside a { color: #fff; text-decoration: none; }
@@ -75,7 +75,7 @@
 <body>
 <div class="page">
   <aside>
-    <img class="photo" src="photo.jpg" alt="Muskan Jindal" />
+    <div class="photo" aria-hidden="true">MJ</div>
 
     <section>
       <h3>Contact</h3>

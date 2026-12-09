@@ -1,11 +1,12 @@
 ---
-import { Image } from 'astro:assets';
 import Arrow from './Arrow.astro';
 import Todo from './Todo.astro';
-import photo from '../assets/portrait-crop.jpg';
+import Pixel from './Pixel.astro';
 import { withBase } from '../lib/url';
-import { person, about, career, earlier, education, skills, siteTypes, contact, isTodo, type Maybe } from '../data/site';
+import { person, about, career, earlier, education, skills, siteTypes, contact, stats, isTodo, type Maybe } from '../data/site';
 
+const badgeStats = stats.slice(0, 3);
+const email = isTodo(contact.email) ? undefined : contact.email;
 const [first, ...rest] = about.lead.split(', and ');
 const rows = [
   ...[...career].reverse().map((c, i) => ({
@@ -23,16 +24,35 @@ const rows = [
 <section class="about section" id="about" aria-labelledby="about-title">
   <div class="wrap">
     <div class="about__grid">
-      <figure class="about__photo" data-reveal>
-        <Image
-          src={photo}
-          alt={person.portraitAlt}
-          widths={[400, 640, 880]}
-          sizes="(min-width: 900px) 34vw, 92vw"
-          loading="lazy"
-        />
-        <figcaption class="chip">{person.location}</figcaption>
-      </figure>
+      <div class="badge-wrap" data-reveal>
+        <div class="badge" data-tilt>
+          <span class="badge__hole" aria-hidden="true"></span>
+          <div class="badge__top">
+            <p class="badge__tag">Dev pass · {person.employer.replace(/ Pvt\. Ltd\./, '')}</p>
+            <span class="badge__mono" aria-hidden="true">MJ</span>
+          </div>
+          <div class="badge__body">
+            <p class="badge__name">{person.name}</p>
+            <p class="badge__role">WordPress Developer · Customer Success Manager</p>
+            <dl class="badge__stats">
+              {
+                badgeStats.map((st) => (
+                  <div>
+                    <dt>{st.label}</dt>
+                    <dd>{st.value}{st.suffix}</dd>
+                  </div>
+                ))
+              }
+            </dl>
+            <p class="badge__meta"><span aria-hidden="true">📍</span> {person.location}</p>
+            {email && <p class="badge__meta"><span aria-hidden="true">✉</span> <a href={`mailto:${email}`}>{email}</a></p>}
+            <div class="badge__code" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="badge__pixel" aria-hidden="true"><Pixel size={64} /></div>
+        </div>
+      </div>
 
       <div class="about__text">
         <p class="kicker" data-reveal>Meet Muskan</p>
@@ -163,31 +183,141 @@ const rows = [
       grid-template-columns: 0.8fr 1.2fr;
     }
   }
-  .about__photo {
-    position: relative;
-    overflow: hidden;
-    border: 8px solid var(--white);
-    border-radius: var(--radius);
-    max-width: 34rem;
-    box-shadow: 14px 14px 0 var(--lilac);
-    transform: rotate(-2deg);
-    transition: transform 0.6s var(--ease-out);
-  }
-  .about__photo:hover {
-    transform: rotate(0) scale(1.01);
-  }
-  .about__photo :global(img) {
+  .badge-wrap {
+    perspective: 1000px;
+    max-width: 26rem;
     width: 100%;
-    height: auto;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
+    justify-self: center;
+    padding-top: 1.5rem;
   }
-  .about__photo figcaption {
-    position: absolute;
-    left: 1rem;
-    bottom: 1rem;
+  .badge {
+    --rx: 0deg;
+    --ry: 0deg;
+    position: relative;
+    border: 2px solid var(--ink);
+    border-radius: 1.6rem;
     background: var(--white);
-    border-color: transparent;
+    box-shadow: 12px 12px 0 var(--lilac), 12px 12px 0 2px var(--ink);
+    transform: rotate(-3deg) rotateX(var(--rx)) rotateY(var(--ry));
+    transform-style: preserve-3d;
+    transition: transform 0.5s var(--ease-out);
+  }
+  .badge:hover { transition-duration: 0.15s; }
+  .badge__hole {
+    position: absolute;
+    top: 0.9rem;
+    left: 50%;
+    width: 3.2rem;
+    height: 0.7rem;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    z-index: 2;
+  }
+  .badge__hole::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 1.4rem;
+    height: 3rem;
+    translate: -50% 0;
+    border: 2px solid var(--ink);
+    border-bottom: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: repeating-linear-gradient(90deg, var(--orange) 0 6px, var(--sun) 6px 12px);
+  }
+  .badge__top {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: 2.6rem 1.5rem 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18) 0 18%, transparent 19%),
+      radial-gradient(circle at 85% 70%, rgba(255, 210, 63, 0.35) 0 14%, transparent 15%),
+      var(--violet);
+    height: 9.5rem;
+  }
+  .badge__tag {
+    color: rgba(255, 255, 255, 0.85);
+    font: 600 0.6875rem var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .badge__mono {
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    height: 7rem;
+    border: 4px solid var(--white);
+    border-radius: 50%;
+    background: var(--orange);
+    color: var(--ink);
+    font: 800 2.8rem var(--font-sans);
+    letter-spacing: -0.06em;
+    box-shadow: 0 0 0 4px var(--ink);
+    animation: mono-spin 10s ease-in-out infinite;
+  }
+  @keyframes mono-spin {
+    0%, 80% { transform: rotate(0); }
+    90% { transform: rotate(-14deg) scale(1.05); }
+    100% { transform: rotate(0); }
+  }
+  .badge__body {
+    display: grid;
+    gap: 0.6rem;
+    padding: 4rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  .badge__name {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+  }
+  .badge__role {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .badge__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-block: 0.6rem;
+  }
+  .badge__stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    padding: 0.6rem 0.3rem;
+    border-radius: 0.8rem;
+    background: var(--butter);
+  }
+  .badge__stats div:nth-child(2) { background: var(--mint); }
+  .badge__stats div:nth-child(3) { background: var(--peach); }
+  .badge__stats dt { font-size: 0.6875rem; line-height: 1.2; color: var(--muted); }
+  .badge__stats dd { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.03em; }
+  .badge__meta { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
+  .badge__meta a { text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; }
+  .badge__code {
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    height: 2.2rem;
+    margin-top: 0.6rem;
+  }
+  .badge__code span { width: 3px; background: var(--ink); border-radius: 1px; }
+  .badge__code span:nth-child(3n) { width: 6px; }
+  .badge__code span:nth-child(4n + 1) { width: 2px; }
+  .badge__pixel {
+    position: absolute;
+    right: -1.4rem;
+    bottom: 3.5rem;
+    transform: translateZ(40px) rotate(10deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .badge__mono { animation: none; }
   }
   .about__text {
     display: grid;
@@ -389,5 +519,21 @@ const rows = [
       }
     }, { passive: true });
     update();
+  }
+
+  // 3D tilt on the dev badge (fine pointers, motion allowed).
+  const badge = document.querySelector<HTMLElement>('[data-tilt]');
+  if (badge && matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    badge.addEventListener('pointermove', (e) => {
+      const r = badge.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      badge.style.setProperty('--ry', `${(x * 18).toFixed(2)}deg`);
+      badge.style.setProperty('--rx', `${(-y * 14).toFixed(2)}deg`);
+    });
+    badge.addEventListener('pointerleave', () => {
+      badge.style.setProperty('--ry', '0deg');
+      badge.style.setProperty('--rx', '0deg');
+    });
   }
 </script>
