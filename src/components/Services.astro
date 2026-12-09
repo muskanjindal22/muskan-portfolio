@@ -9,20 +9,16 @@ import { services, capabilities } from '../data/site';
       <p data-reveal style="--d:1">From the first build to looking after the client long after launch.</p>
     </div>
 
-    <ol class="svc">
+    <ol class="bento" data-spot>
       {
         services.map((s, i) => (
-          <li class="svc__row" data-reveal>
-            <span class="svc__num label">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="svc__name">{s.name}</h3>
-            <div class="svc__detail">
-              <p>{s.body}</p>
-              <ul class="svc__tags" aria-label="Includes">
-                {s.tags.map((t) => (
-                  <li class="chip">{t}</li>
-                ))}
-              </ul>
-            </div>
+          <li class:list={['bento__card', `bento__card--${i + 1}`]} data-reveal style={`--d:${i}`}>
+            <span class="bento__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="bento__name">{s.name}</h3>
+            <p class="bento__body">{s.body}</p>
+            <ul class="bento__tags" aria-label="Includes">
+              {s.tags.map((t) => <li>{t}</li>)}
+            </ul>
           </li>
         ))
       }
@@ -45,43 +41,94 @@ import { services, capabilities } from '../data/site';
 </section>
 
 <style>
-  .svc {
-    border-top: 1px solid var(--ink);
+  .services {
+    margin-inline: clamp(0.5rem, 1.5vw, 1rem);
+    border-radius: clamp(1.5rem, 3vw, 2.5rem);
+    background:
+      radial-gradient(60% 50% at 85% 0%, rgba(255, 122, 47, 0.22), transparent 70%),
+      #14110f;
+    color: var(--paper);
   }
-  .svc__row {
+  .services :global(.section-head p) { color: rgba(255, 255, 255, 0.6); }
+
+  .bento {
     display: grid;
-    gap: 0.75rem 2rem;
-    padding: clamp(1.25rem, 2.5vw, 2rem) 0;
-    border-bottom: 1px solid var(--line);
+    gap: 0.75rem;
   }
   @media (min-width: 900px) {
-    .svc__row {
-      grid-template-columns: 4rem 1.2fr 1fr;
-      align-items: center;
-    }
+    .bento { grid-template-columns: repeat(3, 1fr); }
+    .bento__card--1, .bento__card--4 { grid-column: span 2; }
   }
-  .svc__name {
-    font-size: clamp(1.9rem, 1.2rem + 2.4vw, 3.5rem);
+  .bento__card {
+    --mx: 50%;
+    --my: 50%;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 17rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    transition: border-color 0.3s, translate 0.5s var(--ease-out), opacity 0.8s, transform 0.8s;
+  }
+  .bento__card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(255, 122, 47, 0.28), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .bento__card { isolation: isolate; }
+  .bento__card:hover { border-color: rgba(255, 145, 71, 0.6); translate: 0 -4px; }
+  .bento__card:hover::before { opacity: 1; }
+  .bento__card--2 {
+    background: var(--orange);
+    border-color: transparent;
+    color: #14110f;
+  }
+  .bento__card--2 .bento__body { color: rgba(20, 17, 15, 0.75); }
+  .bento__card--2 .bento__num { -webkit-text-stroke-color: rgba(20, 17, 15, 0.45); }
+  .bento__card--2 .bento__tags li { border-color: rgba(20, 17, 15, 0.3); }
+  .bento__num {
+    position: absolute;
+    right: 1.25rem;
+    bottom: -1.5rem;
+    font: 800 clamp(6rem, 4rem + 6vw, 10rem)/1 var(--font-display);
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.18);
+    pointer-events: none;
+  }
+  .bento__name,
+  .bento__body,
+  .bento__tags { position: relative; z-index: 1; }
+  .bento__name {
+    max-width: 16ch;
+    font-size: clamp(1.6rem, 1.1rem + 1.6vw, 2.6rem);
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.045em;
-    transition:
-      color 0.3s,
-      transform 0.5s var(--ease-out);
   }
-  .svc__row:hover .svc__name {
-    color: var(--orange-ink);
-    transform: translateX(0.4rem);
+  .bento__body {
+    max-width: 42ch;
+    color: rgba(255, 255, 255, 0.65);
   }
-  .svc__detail p {
-    color: var(--muted);
-    max-width: 40ch;
-  }
-  .svc__tags {
+  .bento__tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    margin-top: 0.8rem;
+    margin-top: auto;
+    max-width: 75%;
+  }
+  .bento__tags li {
+    padding: 0.3rem 0.7rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+    font: 500 0.75rem var(--font-mono);
   }
 
   .caps {
@@ -105,7 +152,7 @@ import { services, capabilities } from '../data/site';
   .caps__item {
     padding: 1.5rem;
     border-radius: var(--radius);
-    background: var(--white);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
   }
   .caps__item h3 {
     font-size: 1.0625rem;
@@ -115,6 +162,17 @@ import { services, capabilities } from '../data/site';
   .caps__item p {
     margin-top: 0.5rem;
     font-size: 0.9375rem;
-    color: var(--muted);
+    color: rgba(255, 255, 255, 0.6);
   }
 </style>
+
+<script>
+  // Spotlight that follows the pointer inside each service card.
+  document.querySelectorAll<HTMLElement>('[data-spot] > li').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+</script>

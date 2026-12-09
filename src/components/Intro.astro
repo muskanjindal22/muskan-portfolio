@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import face from '../assets/portrait-crop.jpg';
 import { person, stats } from '../data/site';
 
 const platforms = ['WordPress', 'Elementor', 'WooCommerce', 'Gutenberg', 'WPBakery', 'Divi', 'Avada', 'Webflow'];
@@ -23,7 +25,19 @@ const columns = [
   <div class="wrap">
     <h2 id="intro-title" class="sr-only">About my work</h2>
     <p class="intro__statement" data-words>
-      {words.map((w) => <span class="w">{w} </span>)}
+      {
+        words.map((w, i) => (
+          <>
+            <span class="w">{w} </span>
+            {i === 0 && (
+              <span class="intro__face" aria-hidden="true">
+                <Image src={face} alt="" widths={[160, 320]} sizes="7rem" />
+              </span>
+            )}
+            {w === 'development,' && <span class="intro__pill" aria-hidden="true">&lt;/&gt;</span>}
+          </>
+        ))
+      }
     </p>
 
     <ul class="intro__platforms" aria-label="Platforms I build with" data-reveal>
@@ -64,6 +78,34 @@ const columns = [
     font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.045em;
+  }
+  .intro__face,
+  .intro__pill {
+    display: inline-grid;
+    place-items: center;
+    vertical-align: middle;
+    height: 0.82em;
+    margin: -0.1em 0.18em 0 0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .intro__face {
+    width: 1.7em;
+    rotate: -6deg;
+    box-shadow: 0 0 0 3px var(--orange);
+  }
+  .intro__face :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 14%;
+  }
+  .intro__pill {
+    width: 1.5em;
+    background: var(--orange);
+    color: #14110f;
+    font: 800 0.38em var(--font-mono);
+    rotate: 5deg;
   }
   /* Words fade from light to ink as you scroll (JS). Without JS: plain ink. */
   :global(.js) .intro__statement .w {
@@ -138,6 +180,14 @@ const columns = [
   .stat:first-child dt {
     color: var(--muted-dark);
   }
+  .stat:nth-child(2) {
+    background: var(--orange);
+  }
+  .stat:nth-child(2) dt { color: rgba(20, 17, 15, 0.7); }
+  .stat:nth-child(2) dd span { color: var(--ink); }
+  .stat:nth-child(3) { background: transparent; border: 1.5px solid var(--ink); }
+  .stat { transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out), opacity 0.8s, transform 0.8s; }
+  .stat:hover { translate: 0 -6px; rotate: -1deg; }
   .stat dt {
     font-size: 0.875rem;
     color: var(--muted);
