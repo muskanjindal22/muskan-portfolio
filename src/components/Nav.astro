@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Arrow from './Arrow.astro';
+import avatar from '../assets/portrait-crop.jpg';
 import { person } from '../data/site';
 
 const links = [
@@ -13,7 +15,7 @@ const links = [
 <header class="nav">
   <div class="nav__bar">
     <a class="nav__brand" href="#top" aria-label={`${person.name}, back to top`}>
-      <span class="nav__avatar" aria-hidden="true">MJ</span>
+      <Image src={avatar} alt="" width={64} height={64} widths={[64, 128]} sizes="32px" class="nav__avatar" loading="eager" />
       <span class="nav__code">&lt;{person.firstName.toLowerCase()} /&gt;</span>
     </a>
 
@@ -87,12 +89,9 @@ const links = [
     width: 2rem;
     height: 2rem;
     border-radius: 50%;
-    display: grid;
-    place-items: center;
-    background: var(--ink);
-    color: var(--paper);
-    font: 700 0.75rem var(--font-mono);
-    letter-spacing: -0.02em;
+    object-fit: cover;
+    object-position: 50% 20%;
+    box-shadow: 0 0 0 2px var(--orange);
   }
   .nav.is-scrolled .nav__brand {
     background: rgba(255, 255, 255, 0.85);

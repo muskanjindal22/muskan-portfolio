@@ -1,7 +1,8 @@
 ---
 import Arrow from './Arrow.astro';
 import Todo from './Todo.astro';
-import DevIllustration from './DevIllustration.astro';
+import { Image } from 'astro:assets';
+import photo from '../assets/portrait-crop.jpg';
 import { withBase } from '../lib/url';
 import { person, about, career, earlier, education, skills, siteTypes, contact, isTodo, type Maybe } from '../data/site';
 
@@ -23,7 +24,17 @@ const rows = [
   <div class="wrap">
     <div class="about__grid">
       <figure class="about__photo" data-reveal>
-        <DevIllustration label={`Illustration of ${person.firstName} working at her laptop`} />
+        <Image
+          src={photo}
+          alt={person.portraitAlt}
+          widths={[400, 640, 880]}
+          sizes="(min-width: 900px) 34vw, 92vw"
+          loading="lazy"
+        />
+        <span class="about__stamp" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><defs><path id="about-stamp" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" /></defs><text textLength="272" lengthAdjust="spacing"><textPath href="#about-stamp">HELLO ✦ NAMASTE ✦ HELLO ✦ NAMASTE ✦</textPath></text></svg>
+          <b>👋</b>
+        </span>
         <figcaption class="chip">{person.location}</figcaption>
       </figure>
 
@@ -160,18 +171,50 @@ const rows = [
     max-width: 34rem;
   }
   .about__photo {
-    aspect-ratio: 4 / 5;
-    display: grid;
-    align-items: end;
-    background:
-      radial-gradient(70% 55% at 50% 70%, rgba(255, 122, 47, 0.35), transparent 70%),
-      #14110f;
+    overflow: visible;
+    isolation: isolate;
+    rotate: -2deg;
+    transition: rotate 0.4s ease, opacity 0.8s, transform 0.8s;
   }
-  .about__photo :global(svg) {
+  .about__photo:hover { rotate: 0deg; }
+  .about__photo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: var(--radius);
+    background: var(--ink);
+    transform: translate(14px, 14px) rotate(4deg);
+  }
+  .about__photo :global(img) {
     display: block;
     width: 100%;
     height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: var(--radius);
   }
+  .about__stamp {
+    position: absolute;
+    top: -2.2rem;
+    right: -1.6rem;
+    width: 7.5rem;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+  }
+  .about__stamp svg {
+    position: absolute;
+    inset: 0;
+    animation: stamp-spin 16s linear infinite;
+  }
+  .about__stamp text { font: 700 10.5px var(--font-mono); fill: var(--ink); }
+  .about__stamp b { font-size: 1.8rem; }
+  @keyframes stamp-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .about__stamp svg { animation: none; } }
   .about__photo figcaption {
     position: absolute;
     left: 1rem;
