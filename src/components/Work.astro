@@ -1,0 +1,265 @@
+---
+import { Image } from 'astro:assets';
+import { projects, isTodo } from '../data/site';
+import Todo from './Todo.astro';
+---
+
+<section class="work section" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="work__head">
+      <p class="eyebrow" data-reveal><span>(03)</span><span>Selected work</span></p>
+      <h2 class="display h2" id="work-title" data-reveal>
+        Selected <em>work</em>
+      </h2>
+      <p class="work__note" data-reveal>
+        A few projects from the 300+ I’ve handled.
+      </p>
+    </div>
+
+    <ul class="work__grid">
+      {
+        projects.map((p, i) => {
+          const href = isTodo(p.url) ? undefined : p.url;
+          const Tag = href ? 'a' : 'div';
+          return (
+            <li class:list={['proj', `proj--${i + 1}`]} data-reveal style={`--d:${i % 2}`}>
+              <Tag class="proj__link" href={href} target={href ? '_blank' : undefined} rel={href ? 'noopener' : undefined}>
+                <div class:list={['proj__media', `tone--${p.tone}`]}>
+                  {p.image ? (
+                    <Image src={p.image} alt="" widths={[480, 800, 1200]} sizes="(min-width: 900px) 60vw, 100vw" loading="lazy" />
+                  ) : (
+                    <div class="poster" aria-hidden="true">
+                      <span class="poster__num display">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="poster__browser">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      <span class="poster__blob" />
+                    </div>
+                  )}
+                  <span class="proj__chip" aria-hidden="true">
+                    View
+                  </span>
+                </div>
+                <div class="proj__meta">
+                  <h3 class="proj__title display">
+                    <Todo value={p.title} />
+                  </h3>
+                  <p class="proj__tags">
+                    <Todo value={p.category} /> · <Todo value={p.year} />
+                  </p>
+                  <p class="proj__summary">
+                    <Todo value={p.summary} />
+                  </p>
+                  {isTodo(p.url) && (
+                    <p class="proj__tags">
+                      <Todo value={p.url} />
+                    </p>
+                  )}
+                </div>
+              </Tag>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .work__head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: clamp(3rem, 7vw, 5.5rem);
+  }
+  .work__note {
+    color: var(--ink-soft);
+    max-width: 28rem;
+  }
+
+  .work__grid {
+    display: grid;
+    gap: clamp(3rem, 6vw, 5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+  @media (min-width: 900px) {
+    .work__grid {
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .proj--1 {
+      grid-column: 1 / span 8;
+    }
+    .proj--2 {
+      grid-column: 9 / span 4;
+      margin-top: 12rem;
+    }
+    .proj--3 {
+      grid-column: 2 / span 5;
+    }
+    .proj--4 {
+      grid-column: 7 / span 6;
+      margin-top: -6rem;
+    }
+    .proj--2 .proj__media {
+      aspect-ratio: 3 / 4;
+    }
+    .proj--3 .proj__media {
+      aspect-ratio: 4 / 5;
+    }
+  }
+
+  .proj__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .proj__media {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border-radius: 1.25rem;
+    transition: border-radius 0.6s var(--ease-out);
+  }
+  .proj__media > :global(img),
+  .poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--ease-out);
+  }
+
+  /* Generated poster (until real screenshots are added) */
+  .poster {
+    position: relative;
+    display: block;
+  }
+  .tone--magenta {
+    background: radial-gradient(120% 90% at 80% 10%, #ff4fa3 0%, var(--accent) 45%, #a3004f 100%);
+    color: #fff;
+  }
+  .tone--plum {
+    background: radial-gradient(100% 80% at 20% 90%, #6b1d45 0%, var(--ink) 70%);
+    color: var(--accent-on-ink);
+  }
+  .tone--peach {
+    background: linear-gradient(160deg, var(--paper-2) 0%, var(--paper-3) 60%, #d9a98a 100%);
+    color: var(--accent-deep);
+  }
+  .tone--cream {
+    background: linear-gradient(200deg, #fbf5ec 0%, var(--paper-2) 100%);
+    color: var(--ink);
+  }
+  .poster__num {
+    position: absolute;
+    left: 6%;
+    bottom: -0.12em;
+    font-size: clamp(7rem, 18vw, 16rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    opacity: 0.9;
+  }
+  .poster__browser {
+    position: absolute;
+    top: 14%;
+    right: 8%;
+    width: 52%;
+    aspect-ratio: 16 / 10;
+    border-radius: 0.6rem;
+    border: 1.5px solid currentColor;
+    opacity: 0.35;
+    transition: transform 1s var(--ease-out);
+  }
+  .poster__browser i {
+    position: absolute;
+    top: 6%;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .poster__browser i:nth-child(1) {
+    left: 4%;
+  }
+  .poster__browser i:nth-child(2) {
+    left: calc(4% + 0.8rem);
+  }
+  .poster__browser i:nth-child(3) {
+    left: calc(4% + 1.6rem);
+  }
+  .poster__blob {
+    position: absolute;
+    width: 40%;
+    aspect-ratio: 1;
+    right: -8%;
+    bottom: -12%;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.12;
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .proj__chip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .proj__meta {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1.25rem;
+  }
+  .proj__title {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+  .proj__title .todo {
+    font-size: 0.6em;
+    vertical-align: middle;
+  }
+  .proj__tags {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+  .proj__summary {
+    color: var(--ink-soft);
+    max-width: 36rem;
+  }
+
+  @media (hover: hover) {
+    .proj:hover .proj__media {
+      border-radius: 3rem;
+    }
+    .proj:hover .poster,
+    .proj:hover .proj__media > :global(img) {
+      transform: scale(1.05);
+    }
+    .proj:hover .poster__browser {
+      transform: translate(-6%, 6%) rotate(-3deg);
+    }
+    .proj:hover .poster__blob {
+      transform: scale(1.6);
+    }
+    .proj:hover .proj__chip {
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+  .proj__link:focus-visible {
+    outline-offset: 8px;
+    border-radius: 1.25rem;
+  }
+</style>
