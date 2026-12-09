@@ -1,8 +1,9 @@
-// Screenshot the built site at desktop / tablet / mobile. Usage: node scripts/shots.mjs [outDir] [fullPage]
+// Screenshot the built site at desktop / tablet / mobile. Usage: node scripts/shots.cjs [outDir] [full]
 const { chromium } = require('playwright');
 const { spawn } = require('node:child_process');
 (async () => {
 const out = process.argv[2] ?? 'shots';
+require('node:fs').mkdirSync(out, { recursive: true });
 const full = process.argv[3] === 'full';
 const srv = spawn('npx', ['astro', 'preview', '--port', '4329'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 5000));

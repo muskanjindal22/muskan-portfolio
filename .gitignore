@@ -10,3 +10,4 @@ dist/
 # logs / OS
 npm-debug.log*
 .DS_Store
+shots/

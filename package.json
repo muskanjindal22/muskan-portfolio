@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "astro": "astro"
+    "astro": "astro",
+    "portrait": "node scripts/process-portrait.mjs",
+    "shots": "astro build && node scripts/shots.cjs shots full"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
