@@ -45,8 +45,8 @@ import { services, capabilities } from '../data/site';
     margin-inline: clamp(0.5rem, 1.5vw, 1rem);
     border-radius: clamp(1.5rem, 3vw, 2.5rem);
     background:
-      radial-gradient(60% 50% at 85% 0%, rgba(47, 107, 255, 0.22), transparent 70%),
-      #0c1226;
+      radial-gradient(60% 50% at 85% 0%, rgba(255, 122, 47, 0.22), transparent 70%),
+      #14110f;
     color: var(--paper);
   }
   .services :global(.section-head p) { color: rgba(255, 255, 255, 0.6); }
@@ -79,21 +79,21 @@ import { services, capabilities } from '../data/site';
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(47, 107, 255, 0.28), transparent 60%);
+    background: radial-gradient(22rem circle at var(--mx) var(--my), rgba(255, 122, 47, 0.28), transparent 60%);
     opacity: 0;
     transition: opacity 0.3s;
   }
   .bento__card { isolation: isolate; }
-  .bento__card:hover { border-color: rgba(110, 155, 255, 0.6); translate: 0 -4px; }
+  .bento__card:hover { border-color: rgba(255, 145, 71, 0.6); translate: 0 -4px; }
   .bento__card:hover::before { opacity: 1; }
   .bento__card--2 {
     background: var(--orange);
     border-color: transparent;
-    color: var(--white);
+    color: #14110f;
   }
-  .bento__card--2 .bento__body { color: rgba(255, 255, 255, 0.85); }
-  .bento__card--2 .bento__num { -webkit-text-stroke-color: rgba(255, 255, 255, 0.4); }
-  .bento__card--2 .bento__tags li { border-color: rgba(255, 255, 255, 0.4); }
+  .bento__card--2 .bento__body { color: rgba(20, 17, 15, 0.75); }
+  .bento__card--2 .bento__num { -webkit-text-stroke-color: rgba(20, 17, 15, 0.45); }
+  .bento__card--2 .bento__tags li { border-color: rgba(20, 17, 15, 0.3); }
   .bento__num {
     position: absolute;
     right: 1.25rem;
