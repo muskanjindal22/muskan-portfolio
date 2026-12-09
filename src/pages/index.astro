@@ -1,3 +1,27 @@
 ---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import portrait from '../assets/portrait.jpg';
+import { heroWidths, heroSizes } from '../lib/hero';
+
+// Preload exactly the AVIF candidates the hero <picture> will request.
+const heroPreload = await getImage({ src: portrait, widths: heroWidths, format: 'avif' });
 ---
-<html lang="en"><head><meta charset="utf-8" /><title>Muskan Jindal</title></head><body><h1>Muskan Jindal</h1></body></html>
+
+<Base>
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    type="image/avif"
+    imagesrcset={heroPreload.srcSet.attribute}
+    imagesizes={heroSizes}
+    fetchpriority="high"
+  />
+  <Nav />
+  <Hero />
+  <main id="main">
+  </main>
+</Base>

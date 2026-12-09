@@ -1,0 +1,78 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter-tight/index.css';
+import '../styles/global.css';
+import { person, seo, contact, isTodo } from '../data/site';
+import { absolute, withBase } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = seo.title, description = seo.description } = Astro.props;
+
+const canonical = absolute('/', Astro.site);
+const ogImage = absolute('images/og-portrait.jpg', Astro.site);
+
+const sameAs = contact.links
+  .map((l) => l.href)
+  .filter((h): h is string => typeof h === 'string' && !isTodo(h));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  jobTitle: person.roles,
+  description,
+  url: canonical,
+  image: ogImage,
+  worksFor: { '@type': 'Organization', name: person.employer },
+  knowsAbout: ['WordPress', 'Page builders', 'Customer success', 'AI-assisted web development'],
+  ...(sameAs.length ? { sameAs } : {}),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#f4eadb" />
+    <meta name="author" content={person.name} />
+
+    <link rel="icon" href={withBase('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={withBase('images/apple-touch-icon.png')} />
+    <link rel="sitemap" href={withBase('sitemap-index.xml')} />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content={person.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={person.portraitAlt} />
+    <meta property="profile:first_name" content={person.firstName} />
+    <meta property="profile:last_name" content={person.lastName} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Mark JS-capable browsers so reveal animations only hide content when they can show it again. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

@@ -1,0 +1,220 @@
+---
+const links = [
+  { href: '#about', label: 'About' },
+  { href: '#services', label: 'Services' },
+  { href: '#work', label: 'Work' },
+  { href: '#career', label: 'Career' },
+  { href: '#faq', label: 'FAQ' },
+];
+---
+
+<nav class="nav" aria-label="Primary">
+  <div class="nav__inner">
+    <a class="nav__mark" href="#top" aria-label="Muskan Jindal, back to top">
+      <span class="display">Muskan</span><em class="display">Jindal</em>
+    </a>
+
+    <button
+      class="nav__toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="nav-menu"
+      data-nav-toggle
+    >
+      <span class="nav__toggle-label">Menu</span>
+      <span class="nav__burger" aria-hidden="true"><i></i><i></i></span>
+    </button>
+
+    <div class="nav__menu" id="nav-menu" data-nav-menu>
+      <ul>
+        {
+          links.map((l, i) => (
+            <li style={`--i:${i}`}>
+              <a href={l.href}>{l.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+      <a class="btn nav__cta" href="#contact">Let’s talk</a>
+    </div>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    padding: 0.75rem var(--gutter);
+  }
+  .nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--max);
+    margin-inline: auto;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--paper) 72%, transparent);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+  .nav__mark {
+    display: inline-flex;
+    gap: 0.3em;
+    font-size: 1.25rem;
+    text-decoration: none;
+    line-height: 1;
+  }
+  .nav__mark em {
+    color: var(--accent-deep);
+    font-weight: 300;
+  }
+
+  .nav__menu ul {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .nav__menu ul a {
+    display: block;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    transition: background-color 0.3s var(--ease-out);
+  }
+  .nav__menu ul a:hover {
+    background: color-mix(in oklab, var(--ink) 8%, transparent);
+  }
+  .nav__cta {
+    padding: 0.7rem 1.25rem;
+    font-size: 0.95rem;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .nav__menu {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 899.98px) {
+    .nav__toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      position: relative;
+      z-index: 2;
+      padding: 0.7rem 1.1rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--paper);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .nav__burger {
+      display: grid;
+      gap: 5px;
+      width: 18px;
+    }
+    .nav__burger i {
+      display: block;
+      height: 1.5px;
+      background: currentColor;
+      transition: transform 0.4s var(--ease-out);
+    }
+    .nav__toggle[aria-expanded='true'] .nav__burger i:first-child {
+      transform: translateY(3.25px) rotate(45deg);
+    }
+    .nav__toggle[aria-expanded='true'] .nav__burger i:last-child {
+      transform: translateY(-3.25px) rotate(-45deg);
+    }
+
+    .nav__menu {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 2.5rem;
+      padding: 6rem var(--gutter) 3rem;
+      background: var(--ink);
+      color: var(--paper);
+      clip-path: circle(0% at calc(100% - 3.5rem) 2.5rem);
+      visibility: hidden;
+      transition:
+        clip-path 0.7s var(--ease-in-out),
+        visibility 0s linear 0.7s;
+    }
+    .nav__menu.is-open {
+      clip-path: circle(150% at calc(100% - 3.5rem) 2.5rem);
+      visibility: visible;
+      transition:
+        clip-path 0.7s var(--ease-in-out),
+        visibility 0s;
+    }
+    .nav__menu ul {
+      flex-direction: column;
+      gap: 0;
+    }
+    .nav__menu ul a {
+      padding: 0.15rem 0;
+      font-family: var(--font-display);
+      font-size: clamp(2.75rem, 12vw, 4.5rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+    .nav__menu ul a:hover,
+    .nav__menu ul a:focus-visible {
+      background: none;
+      color: var(--accent-on-ink);
+      font-style: italic;
+    }
+    .nav__menu :focus-visible {
+      outline-color: var(--accent-on-ink);
+    }
+    .nav__cta {
+      align-self: flex-start;
+      --_bg: var(--accent-on-ink);
+      --_fg: var(--ink);
+    }
+    .nav__toggle[aria-expanded='true'] {
+      background: var(--paper);
+      color: var(--ink);
+    }
+  }
+</style>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+  if (toggle && menu) {
+    const set = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('is-open', open);
+      toggle.querySelector('.nav__toggle-label')!.textContent = open ? 'Close' : 'Menu';
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => set(toggle.getAttribute('aria-expanded') !== 'true'));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        toggle.focus();
+      }
+    });
+    matchMedia('(min-width: 900px)').addEventListener('change', (e) => e.matches && set(false));
+  }
+</script>
