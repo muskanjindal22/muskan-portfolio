@@ -27,14 +27,12 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
       {person.firstName}
     </a>
 
-    <span class="hero__tag hero__tag--open" aria-hidden="true">&lt;h1&gt;</span>
     <h1 class="hero__name" id="hero-title">
       <span class="sr-only">{person.name}, WordPress developer and Customer Success Manager</span>
       <span aria-hidden="true" class="hero__letters" data-letters>
         {person.firstName.toUpperCase().split('').map((ch, i) => <span style={`--i:${i}`}>{ch}</span>)}
       </span>
     </h1>
-    <span class="hero__tag hero__tag--close" aria-hidden="true">&lt;/h1&gt;</span>
 
     <Picture
       src={portrait}
@@ -61,7 +59,6 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
       <span class="sticker sticker--round" style="--x:7%;--y:44%;--r:-12deg">{stat('Years of experience').value}+ yrs<small>of WordPress</small></span>
       <span class="sticker sticker--ink" style="--x:74%;--y:62%;--r:8deg">&lt;/&gt; + AI</span>
       <span class="sticker sticker--star" style="--x:80%;--y:36%;--r:14deg">✦ pixel<br />perfect</span>
-      <span class="hero__hint">psst, drag the stickers</span>
     </div>
 
     <div class="hero__foot">
@@ -187,14 +184,6 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     letter-spacing: -0.02em;
     color: #fff8f0;
   }
-  .hero__tag {
-    position: absolute;
-    z-index: 1;
-    font: 500 0.75rem var(--font-mono);
-    color: rgba(255, 248, 240, 0.7);
-  }
-  .hero__tag--open { top: clamp(3.4rem, 9.5cqi, 6rem); left: 4cqi; }
-  .hero__tag--close { top: calc(clamp(4.5rem, 12cqi, 7.5rem) + 24.5cqi); right: 4cqi; }
 
   .hero__photo,
   .hero__panel :global(picture) {
@@ -402,8 +391,6 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
 
   @media (max-width: 639.98px) {
     .hero__name { font-size: 31cqi; top: 5.5rem; }
-    .hero__tag--open { top: 4.4rem; }
-    .hero__tag--close { top: calc(5.5rem + 25.5cqi); }
     .hero__panel :global(picture), .hero__photo { height: 78%; translate: -48% 0; }
     .hero__kicker { font-size: 0.6875rem; letter-spacing: 0.1em; }
   }
@@ -504,15 +491,8 @@ const points = ['Pixel-perfect Figma to WordPress', 'Elementor, WooCommerce & Gu
     box-shadow: none;
     filter: drop-shadow(0 8px 14px rgba(90, 30, 0, 0.25));
   }
-  .hero__hint {
-    position: absolute;
-    top: clamp(1.4rem, 3.2cqi, 2.1rem);
-    right: clamp(1.25rem, 3cqi, 2rem);
-    font: 500 0.6875rem var(--font-mono);
-    color: rgba(255, 248, 240, 0.75);
-  }
   @media (max-width: 640px) {
-    .sticker--star, .hero__hint { display: none; }
+    .sticker--star { display: none; }
     .sticker--round { --x: 5% !important; --y: 30% !important; }
     .sticker--ink { --x: 60% !important; --y: 55% !important; }
     .hero__doodle { top: 38%; left: 60%; }
